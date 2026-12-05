@@ -4,28 +4,16 @@ import { Header } from "./components/Header";
 import { OnsenDetail } from "./components/OnsenDetail";
 import { SearchPanel } from "./components/SearchPanel";
 import { TokachiMap } from "./components/TokachiMap";
-import { fetchOnsenList, submitOnsenReport } from "./lib/onsenRepository";
+import { fetchOnsenList } from "./lib/onsenRepository";
 import { filterAndSortOnsen, suggestOnsen } from "./lib/suggestOnsen";
-import { WEATHER_PRESETS } from "./lib/weather";
 import type {
   AiSuggestionResult,
   Onsen,
-  OnsenReportCounts,
-  ReportKey,
-  SearchFilterState,
-  WeatherMode
+  SearchFilterState
 } from "./types/onsen";
 import styles from "./App.module.css";
 
 type LeftTab = "search" | "ai";
-
-function createInitialReports(list: Onsen[]): Record<string, OnsenReportCounts> {
-  const map: Record<string, OnsenReportCounts> = {};
-  for (const o of list) {
-    map[o.id] = { ...o.baseReports };
-  }
-  return map;
-}
 
 export default function App() {
   const [onsenList, setOnsenList] = useState<Onsen[]>([]);
@@ -33,7 +21,6 @@ export default function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<LeftTab>("search");
-  const [weatherMode, setWeatherMode] = useState<WeatherMode>("cold");
   const [filter, setFilter] = useState<SearchFilterState>({
     keyword: "",
     area: "すべて",
@@ -46,16 +33,12 @@ export default function App() {
   const [aiResult, setAiResult] = useState<AiSuggestionResult | null>(null);
   const [selectedId, setSelectedId] = useState<string>("");
 
-  const [reports, setReports] = useState<Record<string, OnsenReportCounts>>({});
-  const [votedKeys, setVotedKeys] = useState<Set<string>>(() => new Set());
-
   useEffect(() => {
     let active = true;
     fetchOnsenList()
       .then((data) => {
         if (!active) return;
         setOnsenList(data);
-        setReports(createInitialReports(data));
         if (data.length > 0) {
           setSelectedId((prev) => prev || data[0].id);
         }
@@ -72,8 +55,6 @@ export default function App() {
       active = false;
     };
   }, []);
-
-  const weather = WEATHER_PRESETS[weatherMode];
 
   const filteredOnsen = useMemo(
     () => filterAndSortOnsen(onsenList, filter),
@@ -96,8 +77,7 @@ export default function App() {
     try {
       const result = await suggestOnsen({
         query: queryText,
-        candidates,
-        weather
+        candidates
       });
       setAiResult(result);
       setSelectedId(result.primaryId);
@@ -110,36 +90,6 @@ export default function App() {
     setSelectedId(id);
   }
 
-  function handleVoteReport(onsenId: string, key: ReportKey) {
-    const voteKey = `${onsenId}:${key}`;
-    if (votedKeys.has(voteKey)) return;
-
-    setVotedKeys((prev) => new Set(prev).add(voteKey));
-    setReports((prev) => ({
-      ...prev,
-      [onsenId]: {
-        ...prev[onsenId],
-        [key]: (prev[onsenId]?.[key] ?? 0) + 1
-      }
-    }));
-
-    submitOnsenReport(onsenId, key).catch(() => {
-      // API失敗時は楽観的更新をロールバック
-      setVotedKeys((prev) => {
-        const next = new Set(prev);
-        next.delete(voteKey);
-        return next;
-      });
-      setReports((prev) => ({
-        ...prev,
-        [onsenId]: {
-          ...prev[onsenId],
-          [key]: Math.max(0, (prev[onsenId]?.[key] ?? 1) - 1)
-        }
-      }));
-    });
-  }
-
   const runnerUpIds =
     aiResult && aiResult.primaryId === selectedId
       ? aiResult.runnerUps.map((r) => r.id)
@@ -147,7 +97,7 @@ export default function App() {
 
   return (
     <div className={styles.page}>
-      <Header weather={weather} onChangeWeather={setWeatherMode} />
+      <Header />
 
       {isLoading ? (
         <main className={styles.statusBox}>読み込み中…</main>
@@ -212,14 +162,11 @@ export default function App() {
               onSelectOnsen={handleSelectOnsen}
             />
 
-            {selectedOnsen && reports[selectedOnsen.id] && (
+            {selectedOnsen && (
               <OnsenDetail
                 onsen={selectedOnsen}
                 allOnsen={onsenList}
                 aiResult={aiResult}
-                reports={reports[selectedOnsen.id]}
-                votedKeys={votedKeys}
-                onVoteReport={handleVoteReport}
                 onSelectOnsen={handleSelectOnsen}
               />
             )}

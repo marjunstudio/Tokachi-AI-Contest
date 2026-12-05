@@ -1,8 +1,7 @@
 import type {
   AiSuggestionResult,
   Onsen,
-  SearchFilterState,
-  WeatherContext
+  SearchFilterState
 } from "../types/onsen";
 
 // Aさん担当: 検索フィルター＆並び替えロジック
@@ -74,9 +73,8 @@ const REASON_HIGHLIGHTS: Record<string, string> = {
 export async function suggestOnsen(params: {
   query: string;
   candidates: Onsen[];
-  weather: WeatherContext;
 }): Promise<AiSuggestionResult> {
-  const { query, candidates, weather } = params;
+  const { query, candidates } = params;
   const text = query.trim();
 
   // デモ用の軽い待機演出（API呼び出し風）
@@ -89,12 +87,6 @@ export async function suggestOnsen(params: {
     });
     if (text.includes(o.name) || text.includes(o.area) || text.includes(o.subArea)) {
       score += 18;
-    }
-    if (weather.mode === "freeze" && (o.meters.toromi >= 5 || o.meters.temp >= 5)) {
-      score += 7;
-    }
-    if (weather.mode === "snow" && (o.keywords.includes("雪かき") || o.flags.budget500)) {
-      score += 6;
     }
     score += o.meters.mania * 1.4 + o.meters.toromi * 1.1;
 
@@ -110,10 +102,10 @@ export async function suggestOnsen(params: {
   }));
 
   const intro = text
-    ? `「${text.slice(0, 42)}${text.length > 42 ? "…" : ""}」の条件と、`
-    : `絞り込んだ ${candidates.length} 件の候補と、`;
+    ? `「${text.slice(0, 42)}${text.length > 42 ? "…" : ""}」の条件を踏まえて、`
+    : `絞り込んだ ${candidates.length} 件の候補から、`;
 
-  const reason = `${intro}${weather.desc}（${weather.temp}）を踏まえて『${primary.onsen.name}』を選びました。${weather.advice}${REASON_HIGHLIGHTS[primary.onsen.id] ?? ""}`;
+  const reason = `${intro}『${primary.onsen.name}』を選びました。${REASON_HIGHLIGHTS[primary.onsen.id] ?? ""}`;
 
   return {
     primaryId: primary.onsen.id,

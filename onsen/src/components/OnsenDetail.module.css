@@ -166,48 +166,6 @@
   font-size: 13px;
 }
 
-.repoRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-
-.repoLabel {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.repoBtns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.repoBtn {
-  padding: 5px 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background-color: var(--surface);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.repoBtn:hover {
-  border-color: var(--accent);
-}
-
-.repoVoted {
-  border-color: var(--accent-border);
-  background-color: var(--accent-bg);
-  color: var(--accent);
-}
-
 .runnerUps {
   padding-top: 12px;
   border-top: 1px solid var(--border);

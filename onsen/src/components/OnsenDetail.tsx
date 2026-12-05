@@ -1,35 +1,18 @@
-import type {
-  AiSuggestionResult,
-  Onsen,
-  OnsenReportCounts,
-  ReportKey
-} from "../types/onsen";
+import type { AiSuggestionResult, Onsen } from "../types/onsen";
 import styles from "./OnsenDetail.module.css";
 
-// Cさん担当: 施設詳細・AI提案ブロック・湯レポパネル
+// Cさん担当: 施設詳細・AI提案ブロック
 interface OnsenDetailProps {
   onsen: Onsen;
   allOnsen: Onsen[];
   aiResult: AiSuggestionResult | null;
-  reports: OnsenReportCounts;
-  votedKeys: Set<string>;
-  onVoteReport: (onsenId: string, key: ReportKey) => void;
   onSelectOnsen: (id: string) => void;
 }
-
-const REPORT_ITEMS: Array<{ key: ReportKey; label: string }> = [
-  { key: "torotoro", label: "お湯トロトロ" },
-  { key: "quiet", label: "今すいてる" },
-  { key: "coldWater", label: "水風呂キンキン" }
-];
 
 export function OnsenDetail({
   onsen,
   allOnsen,
   aiResult,
-  reports,
-  votedKeys,
-  onVoteReport,
   onSelectOnsen
 }: OnsenDetailProps) {
   const showAiBlock = aiResult !== null && aiResult.primaryId === onsen.id;
@@ -126,26 +109,6 @@ export function OnsenDetail({
       <div className={styles.block}>
         <h3 className={styles.sectionTitle}>特徴メモ</h3>
         <p className={styles.fact}>{onsen.maniacFact}</p>
-      </div>
-
-      <div className={styles.repoRow}>
-        <span className={styles.repoLabel}>今日の湯レポ</span>
-        <div className={styles.repoBtns}>
-          {REPORT_ITEMS.map((item) => {
-            const key = `${onsen.id}:${item.key}`;
-            const isVoted = votedKeys.has(key);
-            return (
-              <button
-                key={item.key}
-                type="button"
-                className={`${styles.repoBtn} ${isVoted ? styles.repoVoted : ""}`}
-                onClick={() => onVoteReport(onsen.id, item.key)}
-              >
-                {item.label} ({reports[item.key]})
-              </button>
-            );
-          })}
-        </div>
       </div>
 
       {runnerUpList.length > 0 && (
