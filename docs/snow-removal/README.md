@@ -4,7 +4,8 @@
 
 ## 見方
 
-`replay/index.html` をブラウザで開く（`data.js` と同じフォルダに置いたまま。ネットにつながっている必要あり: 地図の下地と Leaflet を読み込むため）。
+いちばん手軽なのは **`replay/haisetsu-replay-1file.html`**（データ込みの 1 ファイル版）。ダウンロードしてブラウザで開くだけで動く。スマホにも送れる。
+`replay/index.html` を開く場合は `data.js` と同じフォルダに置いたまま開く。どちらもネット接続が必要（地図の下地と Leaflet を読み込むため）。
 
 - **再生**: ▶ かスライダーで 1 日ずつ進む。オレンジ＝その日に排雪、青＝済み、点線＝まだ
 - **順番の色分け**: 何週目に排雪したかを薄い青 → 濃い青の 5 段階で表示
@@ -31,7 +32,8 @@
 |---|---|
 | `replay/index.html` | 地図のページ |
 | `replay/data.js` | 地図用のデータ（`build_data.py` が作る。手で直さない） |
-| `replay/build_data.py` | `data/` の KML から `data.js` を作る。`docs/snow-removal/` で `python3 replay/build_data.py` |
+| `replay/haisetsu-replay-1file.html` | データ込みの 1 ファイル版（`build_data.py` が作る。手で直さない） |
+| `replay/build_data.py` | `data/` の KML から `data.js` と 1 ファイル版を作る。`index.html` を直したら実行し直す。`docs/snow-removal/` で `python3 replay/build_data.py` |
 | `data/obihiro-haisetsu-R6-2024-25.kml` | 2024-25 の排雪位置図（2026-12-05 に取得） |
 | `data/obihiro-haisetsu-R5-2023-24.kml` | 2023-24 の排雪位置図（同上） |
 | `data/obihiro-haisetsu-R8-2026-12-05.kml` | 今シーズンの排雪位置図（2026-12-05 時点。再生マップでは未使用） |

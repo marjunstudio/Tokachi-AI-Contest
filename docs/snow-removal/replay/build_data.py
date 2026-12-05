@@ -67,6 +67,14 @@ def main():
     js = "// build_data.py が作ったファイル。手で直さない\nwindow.HAISETSU = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n"
     (BASE / "replay" / "data.js").write_text(js, encoding="utf-8")
     print(f"data.js: {len(js)//1024} KB", file=sys.stderr)
+    # データを埋め込んだ 1 ファイル版（スマホに送る・ダウンロードしてすぐ開く用）
+    page = (BASE / "replay" / "index.html").read_text(encoding="utf-8")
+    tag = '<script src="data.js"></script>'
+    if tag not in page:
+        sys.exit("index.html に data.js の読み込みが見つからない")
+    one = page.replace(tag, "<script>\n" + js + "</script>")
+    (BASE / "replay" / "haisetsu-replay-1file.html").write_text(one, encoding="utf-8")
+    print(f"haisetsu-replay-1file.html: {len(one)//1024} KB", file=sys.stderr)
 
 
 if __name__ == "__main__":
