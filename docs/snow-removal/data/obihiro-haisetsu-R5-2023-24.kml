@@ -1,0 +1,1339 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>令和5年度排雪位置図</name>
+    <description/>
+    <Style id="line-000000-10494-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>10.494</width>
+      </LineStyle>
+    </Style>
+    <Style id="line-000000-10494-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>15.741</width>
+      </LineStyle>
+    </Style>
+    <StyleMap id="line-000000-10494">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-10494-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-10494-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-6425-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>6.425</width>
+      </LineStyle>
+    </Style>
+    <Style id="line-000000-6425-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>9.6375</width>
+      </LineStyle>
+    </Style>
+    <StyleMap id="line-000000-6425">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-6425-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-6425-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-6813-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>6.813</width>
+      </LineStyle>
+    </Style>
+    <Style id="line-000000-6813-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>10.2195</width>
+      </LineStyle>
+    </Style>
+    <StyleMap id="line-000000-6813">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-6813-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-6813-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-7006-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>7.006</width>
+      </LineStyle>
+    </Style>
+    <Style id="line-000000-7006-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>10.509</width>
+      </LineStyle>
+    </Style>
+    <StyleMap id="line-000000-7006">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-7006-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-7006-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-7006-nodesc-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>7.006</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-000000-7006-nodesc-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>10.509</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-000000-7006-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-7006-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-7006-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-7200-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>7.2</width>
+      </LineStyle>
+    </Style>
+    <Style id="line-000000-7200-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>10.8</width>
+      </LineStyle>
+    </Style>
+    <StyleMap id="line-000000-7200">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-7200-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-7200-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-7200-nodesc-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>7.2</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-000000-7200-nodesc-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>10.8</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-000000-7200-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-7200-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-7200-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-7394-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>7.394</width>
+      </LineStyle>
+    </Style>
+    <Style id="line-000000-7394-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>11.091</width>
+      </LineStyle>
+    </Style>
+    <StyleMap id="line-000000-7394">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-7394-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-7394-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-7394-nodesc-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>7.394</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-000000-7394-nodesc-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>11.091</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-000000-7394-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-7394-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-7394-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-7588-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>7.588</width>
+      </LineStyle>
+    </Style>
+    <Style id="line-000000-7588-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>11.382</width>
+      </LineStyle>
+    </Style>
+    <StyleMap id="line-000000-7588">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-7588-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-7588-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-7588-nodesc-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>7.588</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-000000-7588-nodesc-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>11.382</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-000000-7588-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-7588-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-7588-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-7781-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>7.781</width>
+      </LineStyle>
+    </Style>
+    <Style id="line-000000-7781-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>11.6715</width>
+      </LineStyle>
+    </Style>
+    <StyleMap id="line-000000-7781">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-7781-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-7781-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-7781-nodesc-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>7.781</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-000000-7781-nodesc-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>11.6715</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-000000-7781-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-7781-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-7781-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-7975-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>7.975</width>
+      </LineStyle>
+    </Style>
+    <Style id="line-000000-7975-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>11.9625</width>
+      </LineStyle>
+    </Style>
+    <StyleMap id="line-000000-7975">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-7975-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-7975-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-8169-nodesc-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>8.169</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-000000-8169-nodesc-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>12.2535</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-000000-8169-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-8169-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-8169-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-8363-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>8.363</width>
+      </LineStyle>
+    </Style>
+    <Style id="line-000000-8363-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>12.5445</width>
+      </LineStyle>
+    </Style>
+    <StyleMap id="line-000000-8363">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-8363-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-8363-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-8363-nodesc-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>8.363</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-000000-8363-nodesc-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>12.5445</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-000000-8363-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-8363-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-8363-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-8556-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>8.556</width>
+      </LineStyle>
+    </Style>
+    <Style id="line-000000-8556-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>12.834</width>
+      </LineStyle>
+    </Style>
+    <StyleMap id="line-000000-8556">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-8556-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-8556-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-8556-nodesc-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>8.556</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-000000-8556-nodesc-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>12.834</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-000000-8556-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-8556-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-8556-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-8944-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>8.944</width>
+      </LineStyle>
+    </Style>
+    <Style id="line-000000-8944-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>13.416</width>
+      </LineStyle>
+    </Style>
+    <StyleMap id="line-000000-8944">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-8944-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-8944-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-8944-nodesc-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>8.944</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-000000-8944-nodesc-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>13.416</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-000000-8944-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-8944-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-8944-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-9384-nodesc-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>9.384</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-000000-9384-nodesc-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>14.076</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-000000-9384-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-9384-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-9384-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-9525-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>9.525</width>
+      </LineStyle>
+    </Style>
+    <Style id="line-000000-9525-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>14.2875</width>
+      </LineStyle>
+    </Style>
+    <StyleMap id="line-000000-9525">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-9525-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-9525-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-9719-nodesc-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>9.719</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="line-000000-9719-nodesc-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>14.5785</width>
+      </LineStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <StyleMap id="line-000000-9719-nodesc">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-9719-nodesc-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-9719-nodesc-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="line-000000-9913-normal">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>9.913</width>
+      </LineStyle>
+    </Style>
+    <Style id="line-000000-9913-highlight">
+      <LineStyle>
+        <color>ff000000</color>
+        <width>14.8695</width>
+      </LineStyle>
+    </Style>
+    <StyleMap id="line-000000-9913">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#line-000000-9913-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#line-000000-9913-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Folder>
+      <name>令和5年度排雪位置図</name>
+      <Placemark>
+        <name>令和6年1月17日（駅北ロータリ）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjTrDz-TypzHje1qD_cwzz8-qn51nU5rndt_Mm2yljXNXAhuw3ZZ0hf1O1QtthAo5LdpHdR_S-3g5J4RqOUT3L6iOtYe5idXIcXmGuKAj2lmxJDo_vy5637uaqSPClhRcqQ5rWHoCk3XSpbLfZoTBsbJqZfVgs0LD7x52Ftx6M7BkwfucUIG0LMynr3S9FfHYIzAkoHuzVEiUv4SA6TUJvsiIbm8dgtCRUH5iZYqqzDyKQmoucZyOtpgKw?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjYTjFIxdfJuNhxberVqV8xi2ztR2fomZbDdle6Q43PYhDJxiLvVMi8_Xgco5YohHeG55_W0ZCetzouvdLcN7IzcHeN60Mb0B5SrU023M5Ny0JyBj4Po1DdFRIzws6E8diVVL_kKJ66jv0h2bmudjbdtWHkmnB4gcYgNXOc6Q68IlcAiCaXrm0UcEVFW0kRN9DIhKlw4e7rNGAjzoKLZz46_-fAf3Wh4jR6syScrLiguoO-eVQ68qPYxzQ?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-8944</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjTrDz-TypzHje1qD_cwzz8-qn51nU5rndt_Mm2yljXNXAhuw3ZZ0hf1O1QtthAo5LdpHdR_S-3g5J4RqOUT3L6iOtYe5idXIcXmGuKAj2lmxJDo_vy5637uaqSPClhRcqQ5rWHoCk3XSpbLfZoTBsbJqZfVgs0LD7x52Ftx6M7BkwfucUIG0LMynr3S9FfHYIzAkoHuzVEiUv4SA6TUJvsiIbm8dgtCRUH5iZYqqzDyKQmoucZyOtpgKw?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjYTjFIxdfJuNhxberVqV8xi2ztR2fomZbDdle6Q43PYhDJxiLvVMi8_Xgco5YohHeG55_W0ZCetzouvdLcN7IzcHeN60Mb0B5SrU023M5Ny0JyBj4Po1DdFRIzws6E8diVVL_kKJ66jv0h2bmudjbdtWHkmnB4gcYgNXOc6Q68IlcAiCaXrm0UcEVFW0kRN9DIhKlw4e7rNGAjzoKLZz46_-fAf3Wh4jR6syScrLiguoO-eVQ68qPYxzQ?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.2024857,42.9190107,0
+            143.2024964,42.9188221,0
+            143.2019814,42.9187907,0
+            143.2019492,42.9185157,0
+            143.2024106,42.9182721,0
+            143.2026573,42.9182957,0
+            143.2027431,42.9186493,0
+            143.2025822,42.9190107,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月17日（バスロータリー）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjdM2fnK3vzwSPQhNIdbfrVBcc4lTjIQklRH5ufs5jJPa_6RMABX6H5h3hWcyFa5RoJU7vHtmUbBdSMTY-Uh_T7YXmMf1yNA_ShkZ-cFsLJ2toji7oYvh5Tak9EQhQzv2I4XtilSL9AJC7nJ8fr81NA65RD0CHXDAS7Xh9VPlrr6NutJYqjdSzsMljlX4Q_dxA5Ms2cHkAYOQBetWuMv5DWwsjsFqHRoMNYBvjDgyc4ocJEb4LrOIIdQRw?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjVAtz0E58TN6Ibpw65pDKOPdM1-4C7VCZsNQMRJHsTpi2dUL2sSiHhaCiVTITGqUnzQITkYQmHsJam_3mMYuHyLjlK9mh3r046yvfnVlN5uy5PR-ZBUGWUZ2rCIR_M81OIuL4aUn9CcOsnqzuHN_rmGo9d1LjR0sodGQlwzG7oB3q2W5fXCSZoLSft1INAESyUFNKN3uHUTW9Xw0cp-bAs9UpThOxV5PJUQ11qDvtHQ8xpDOvIEvX5hGg?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-10494</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjdM2fnK3vzwSPQhNIdbfrVBcc4lTjIQklRH5ufs5jJPa_6RMABX6H5h3hWcyFa5RoJU7vHtmUbBdSMTY-Uh_T7YXmMf1yNA_ShkZ-cFsLJ2toji7oYvh5Tak9EQhQzv2I4XtilSL9AJC7nJ8fr81NA65RD0CHXDAS7Xh9VPlrr6NutJYqjdSzsMljlX4Q_dxA5Ms2cHkAYOQBetWuMv5DWwsjsFqHRoMNYBvjDgyc4ocJEb4LrOIIdQRw?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjVAtz0E58TN6Ibpw65pDKOPdM1-4C7VCZsNQMRJHsTpi2dUL2sSiHhaCiVTITGqUnzQITkYQmHsJam_3mMYuHyLjlK9mh3r046yvfnVlN5uy5PR-ZBUGWUZ2rCIR_M81OIuL4aUn9CcOsnqzuHN_rmGo9d1LjR0sodGQlwzG7oB3q2W5fXCSZoLSft1INAESyUFNKN3uHUTW9Xw0cp-bAs9UpThOxV5PJUQ11qDvtHQ8xpDOvIEvX5hGg?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.2041218,42.9179657,0
+            143.2033279,42.9183625,0
+            143.2032742,42.9185196,0
+            143.2034459,42.9185471,0
+            143.2040896,42.9186021,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月17日（駅南ロータリー）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhzPjZ9JxICcOHUHZjBwQ7qDg7mVnoA7xaKhw8levBOfcj0dGxeUglwiiJ1if0gxZNUBQY_WIhaGVtbK6XkZcYGQIxt25oM5vfWPMjSKONYKOvuF3xXd0QaIMHWJocqaopv9-EnKsYG3eyP6Emwj3_gQwTA5h7xud7HEt-fa29pZGP9hO7UWLCrkQLB6N3Y9qBK7McDbYWO1EVOlf3Rv3vrcdwVrGfU-uPmpxzvf-llFCW1ltKaGHZsoDw?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZj-szU9XvLddKzldx7cJbV4oVcsAJpFbOyC-L4HxRPDnKq9PPrBwRGTVtRC_rjIvT0jbpK8rd9th_vH9swpRaR0pKt23sM3Cv-lEQWb1gue8chOyL698kUQ0gQlaxIy1UA-8SZhho7qcmwUhvDBMjPxvM4xZHRNG1B9od0J0ylRrsfi-NtrxpW5t4b6FX_7ZQ-fnkPUxKm53kASbKmg3gry583sUAea5lZHTZ4xR7CI6v4hkrE6TJmroDQ?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-9913</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhzPjZ9JxICcOHUHZjBwQ7qDg7mVnoA7xaKhw8levBOfcj0dGxeUglwiiJ1if0gxZNUBQY_WIhaGVtbK6XkZcYGQIxt25oM5vfWPMjSKONYKOvuF3xXd0QaIMHWJocqaopv9-EnKsYG3eyP6Emwj3_gQwTA5h7xud7HEt-fa29pZGP9hO7UWLCrkQLB6N3Y9qBK7McDbYWO1EVOlf3Rv3vrcdwVrGfU-uPmpxzvf-llFCW1ltKaGHZsoDw?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZj-szU9XvLddKzldx7cJbV4oVcsAJpFbOyC-L4HxRPDnKq9PPrBwRGTVtRC_rjIvT0jbpK8rd9th_vH9swpRaR0pKt23sM3Cv-lEQWb1gue8chOyL698kUQ0gQlaxIy1UA-8SZhho7qcmwUhvDBMjPxvM4xZHRNG1B9od0J0ylRrsfi-NtrxpW5t4b6FX_7ZQ-fnkPUxKm53kASbKmg3gry583sUAea5lZHTZ4xR7CI6v4hkrE6TJmroDQ?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.2018687,42.9172036,0
+            143.2021584,42.9175218,0
+            143.2020404,42.917675,0
+            143.2018258,42.9177732,0
+            143.2016917,42.9177418,0
+            143.2016434,42.9176986,0
+            143.2017185,42.9175414,0
+            143.201917,42.9174628,0
+            143.2019707,42.9173882,0
+            143.2018151,42.9172782,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月25日（都通）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjDZRvotdBVe0wJXxvIrVxkUp4r02sF4F6JNr--HBg-f7Orc2gTV_UKXEWt71RBZ_zc_pEOeoevoDLat8i9OIdoQ1RpjSTRTELyY_dZoHBxVB4nbXMb9PRCsUtn18UIxAkuGq8XKPmT2Ezx0HNxAHBojIYGgqUIaSc1VoW7-aFN6YgF1zS0kECsgN9xm8FG21LpJ36aJBK1OAtYBDVstGUVts5jtTlBmwiYh6UNQYWrgAzdwdbfG2WEg7c?fife=s16383" height="200" width="auto" /><br><br>排雪前]]></description>
+        <styleUrl>#line-000000-7781</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjDZRvotdBVe0wJXxvIrVxkUp4r02sF4F6JNr--HBg-f7Orc2gTV_UKXEWt71RBZ_zc_pEOeoevoDLat8i9OIdoQ1RpjSTRTELyY_dZoHBxVB4nbXMb9PRCsUtn18UIxAkuGq8XKPmT2Ezx0HNxAHBojIYGgqUIaSc1VoW7-aFN6YgF1zS0kECsgN9xm8FG21LpJ36aJBK1OAtYBDVstGUVts5jtTlBmwiYh6UNQYWrgAzdwdbfG2WEg7c?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.2017241,42.9190722,0
+            143.2011501,42.9235387,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月25日（銀座通）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZheQHicFB7T66J8vYZblCBH8spGuH3akxuzpnjfBcw2WTzpHAg6ixwPdh0nQr-N-sUMaATn4wDI50-w7PLpHkm2MUpvYYb4KME2AhaNj6J1kHJfauAdyzaNTmRYf5Gi-Fw13UMUdNF8gQ4foqlXeS_Cabo57xTRzhFnL3Kg1gzZTYEDL9ZgEo5d0StV7Kt8RdZe_-1shjMqQb70LQsnYMXmSZ5F_KJSujLKNJUlQOs_gQ0a73mAuZctM6E?fife=s16383" height="200" width="auto" /><br><br>排雪前]]></description>
+        <styleUrl>#line-000000-7588</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZheQHicFB7T66J8vYZblCBH8spGuH3akxuzpnjfBcw2WTzpHAg6ixwPdh0nQr-N-sUMaATn4wDI50-w7PLpHkm2MUpvYYb4KME2AhaNj6J1kHJfauAdyzaNTmRYf5Gi-Fw13UMUdNF8gQ4foqlXeS_Cabo57xTRzhFnL3Kg1gzZTYEDL9ZgEo5d0StV7Kt8RdZe_-1shjMqQb70LQsnYMXmSZ5F_KJSujLKNJUlQOs_gQ0a73mAuZctM6E?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.2033208,42.9191859,0
+            143.2026985,42.9236877,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月25日（名門通）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgjnK9XIfDPlg3cXEZnfCtFSjApzf5s6iZB_qFsHCe0wEC3oLgVZEwg7CBUgzpDZ7RA5970H4vsHwG1lHvT6TghBYtN9Hh4EwyGXcqeFxiZ-q1U2zDMrKeuVhKnpLxoWvmVNfv9fR19dld2nQPQQXhAOrs0v2XQdNZ2oZrk-tlnPsznDWzac54Y2m277dg0EUeZutOcclHi6qJlg-Qt-Wf2dGe0l2xa2nYjWKxj7zr_IyXiAqQJ2GCf23c?fife=s16383" height="200" width="auto" /><br><br>排雪前]]></description>
+        <styleUrl>#line-000000-7588</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgjnK9XIfDPlg3cXEZnfCtFSjApzf5s6iZB_qFsHCe0wEC3oLgVZEwg7CBUgzpDZ7RA5970H4vsHwG1lHvT6TghBYtN9Hh4EwyGXcqeFxiZ-q1U2zDMrKeuVhKnpLxoWvmVNfv9fR19dld2nQPQQXhAOrs0v2XQdNZ2oZrk-tlnPsznDWzac54Y2m277dg0EUeZutOcclHi6qJlg-Qt-Wf2dGe0l2xa2nYjWKxj7zr_IyXiAqQJ2GCf23c?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.2050465,42.9181409,0
+            143.2042955,42.9237977,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月25日（駅北ロータリー）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgXeNDKN2O3_ubsk5wpRjVeQx-lqXRE-7UF-vQUON5cfzk2Yh1PTV_I3ZaDaYTcxV-7Wgqfhei5_KCtZ2gpMVuLacuAHmgJgZCDjv6Z8bNA-5n0yhNIvJMVZVOXE_ptEC0XrT8GcjQRVrFM08YOa8UUWveO7KJRwWwZg7310DUGKh3PF64nCZeA070tiHo29UsnuyaC-8-SFqgb54As7s8n3Uu0LRQc5A4e5OluK1bnRc9J6je9cmctwT8?fife=s16383" height="200" width="auto" /><br><br>排雪前]]></description>
+        <styleUrl>#line-000000-8556</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgXeNDKN2O3_ubsk5wpRjVeQx-lqXRE-7UF-vQUON5cfzk2Yh1PTV_I3ZaDaYTcxV-7Wgqfhei5_KCtZ2gpMVuLacuAHmgJgZCDjv6Z8bNA-5n0yhNIvJMVZVOXE_ptEC0XrT8GcjQRVrFM08YOa8UUWveO7KJRwWwZg7310DUGKh3PF64nCZeA070tiHo29UsnuyaC-8-SFqgb54As7s8n3Uu0LRQc5A4e5OluK1bnRc9J6je9cmctwT8?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.2024857,42.9190107,0
+            143.2024964,42.9188221,0
+            143.2019814,42.9187907,0
+            143.2019492,42.9185157,0
+            143.2024106,42.9182721,0
+            143.2026573,42.9182957,0
+            143.2027431,42.9186493,0
+            143.2025822,42.9190107,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月25日（バスロータリー）</name>
+        <styleUrl>#line-000000-9719-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.2040896,42.9186021,0
+            143.2034459,42.9185471,0
+            143.2032742,42.9185196,0
+            143.2033279,42.9183625,0
+            143.2041218,42.9179657,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月25日（駅南ロータリー）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhNkCGE4L9mbXlj5KyS4QHhsxVx78pJmFN84_cD7qgqYF1dpjbbVcnQDIhGB1ip_JEeM5G_963lOFs2MfP2TVeNyGPkcNRCY4stEuZaAAEO3R7rsoi6GQYOVY4RIOEevoxq7N-EM3y5DE56qhbRr-TNVsTxlc0xBHz-rMx1MpiN-N65DggDB_7xhACtRZKZDUT46y6FMJlVIX21G-YEwt6k3VQbtpQ3_K0IeXA7csZPRJV21csPzulARWg?fife=s16383" height="200" width="auto" /><br><br>排雪前]]></description>
+        <styleUrl>#line-000000-9525</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhNkCGE4L9mbXlj5KyS4QHhsxVx78pJmFN84_cD7qgqYF1dpjbbVcnQDIhGB1ip_JEeM5G_963lOFs2MfP2TVeNyGPkcNRCY4stEuZaAAEO3R7rsoi6GQYOVY4RIOEevoxq7N-EM3y5DE56qhbRr-TNVsTxlc0xBHz-rMx1MpiN-N65DggDB_7xhACtRZKZDUT46y6FMJlVIX21G-YEwt6k3VQbtpQ3_K0IeXA7csZPRJV21csPzulARWg?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.2018151,42.9172782,0
+            143.2019707,42.9173882,0
+            143.201917,42.9174628,0
+            143.2017185,42.9175414,0
+            143.2016434,42.9176986,0
+            143.2016917,42.9177418,0
+            143.2018258,42.9177732,0
+            143.2020404,42.917675,0
+            143.2021584,42.9175218,0
+            143.2018687,42.9172036,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和5年1月24～25日（公園北通線外）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhVlufYztCf5hl3yiiejOg_fe4mIDJBeWJpAQWSFPv2LI2iUkWxZ6a6sq40ZDlozV4w3tH6D_sjxRZTCDB7st1-FfvYB4SRseZaasJ-0puc28z6vwMyKdp0G3wfDglB-y_K5w_Hkk4yOM64q86sbJJldhOAAaUiWU1NUm8gW_zYC9gRi-B6R-HqqtMaPhVyFXLsVdac5gT5UP0QVbggf4ejGuiYYUBnYQxpTusVdrVSOzvt4sTVEVoAkLM?fife=s16383" height="200" width="auto" /><br><br>排雪前]]></description>
+        <styleUrl>#line-000000-7394</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhVlufYztCf5hl3yiiejOg_fe4mIDJBeWJpAQWSFPv2LI2iUkWxZ6a6sq40ZDlozV4w3tH6D_sjxRZTCDB7st1-FfvYB4SRseZaasJ-0puc28z6vwMyKdp0G3wfDglB-y_K5w_Hkk4yOM64q86sbJJldhOAAaUiWU1NUm8gW_zYC9gRi-B6R-HqqtMaPhVyFXLsVdac5gT5UP0QVbggf4ejGuiYYUBnYQxpTusVdrVSOzvt4sTVEVoAkLM?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1873724,42.910684,0
+            143.1915834,42.9081694,0
+            143.1940725,42.9103697,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和5年1月25日（公園東通線）</name>
+        <styleUrl>#line-000000-8944-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1916718,42.9081369,0
+            143.1933724,42.9071153,0
+            143.1926213,42.9064552,0
+            143.1906955,42.9047145,0
+            143.1898533,42.903909,0
+            143.1876572,42.9009507,0
+            143.1876786,42.9007621,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月29日（西18南1線線）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgdQbIXTNWYWnNYyb2BdOAYOv80CxnK9nHx15YNsfXalL5lnnmxNM5ARfZWRfXeE5ahKhXp_0cK7CAOEFOV7Isgeqa4hUffMUrNIjLjK8ljxJvC6L9OUqAt-BWd4q7jwrx-bS6AVrYrgT-1VrdbcZlppEW8WhjRSvq2ok-PkHpEDyXv5QN_5YWOX-pskt8JbzzTVyKH-awUS4jx-iDIZMyXrO9jER2jfqJ75yta2RgekVQ5Bf3_p0yzSt4?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZigbihY9b3VSFGcYE4sQOEgOzZ2ixvfn7VWB20_EUffkZe9NSO5UmTm4lc1dEXf8-g7TkXx0cxz7enyFXTvtAN7ps02kxyp2l-HHqad6qgLfVsUjwJ4_m9aSLbvK349oSvTFhR-YJzqDmrcEASHaRqzKY3NBD3HB5TFMS5-3RThENTOLLULZR0MbD3e1iYyYARZ44TJ2MksWMYM80YHNPkW-k1-jHi2Y0PN2abySLYHLQXT0LAUxVWdmqA?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-7781</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgdQbIXTNWYWnNYyb2BdOAYOv80CxnK9nHx15YNsfXalL5lnnmxNM5ARfZWRfXeE5ahKhXp_0cK7CAOEFOV7Isgeqa4hUffMUrNIjLjK8ljxJvC6L9OUqAt-BWd4q7jwrx-bS6AVrYrgT-1VrdbcZlppEW8WhjRSvq2ok-PkHpEDyXv5QN_5YWOX-pskt8JbzzTVyKH-awUS4jx-iDIZMyXrO9jER2jfqJ75yta2RgekVQ5Bf3_p0yzSt4?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZigbihY9b3VSFGcYE4sQOEgOzZ2ixvfn7VWB20_EUffkZe9NSO5UmTm4lc1dEXf8-g7TkXx0cxz7enyFXTvtAN7ps02kxyp2l-HHqad6qgLfVsUjwJ4_m9aSLbvK349oSvTFhR-YJzqDmrcEASHaRqzKY3NBD3HB5TFMS5-3RThENTOLLULZR0MbD3e1iYyYARZ44TJ2MksWMYM80YHNPkW-k1-jHi2Y0PN2abySLYHLQXT0LAUxVWdmqA?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1595738,42.9238072,0
+            143.1639726,42.9241608,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月29日（光西橋）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhAWObbPaMyk839K--kSDMJRDerGmbCGwLjoxz1C5zckCp7CwwF-gEM3R81oE-0j8F6EyKjePiAJdOmMxPOVCO1XldAUqkO86aE34_3XzOkvwCeHC7AJbdhUNTC6rYGhQzHyCvUTIwhp8rGigZbReu8nukDb_SOcY9PZeVPI4cmFzmknHg3hGL5XxeXrdpCrYL6xa3HMioDt33lNb49aA4TLk5t1HmJUvHgtJ-ub_sx1qRFr9xynqQcA5I?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgIvmPIydbwShzC-bXIvkhzlFvp-qUfg4AFKvtItAVV6_NZ8hUvxj4eUY6BJ4goDs_ao6oSAms1HllCDAn2rl7_8f4P6_JTZ8CUl-zLcZekBdqF_bghSUn3mGHAzJe6Acy5_o8YhUdcoDVMV8XKQAAnDNHerfzPa9dKUQ9bWoH7oPzeQF6mbZIJEU-vCP8eYV5NmKRxyStLka9FhO5IYmUP9r-KOVbdS-DgKqGqMLi8dZoG_7d4wr26dzc?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-7588</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhAWObbPaMyk839K--kSDMJRDerGmbCGwLjoxz1C5zckCp7CwwF-gEM3R81oE-0j8F6EyKjePiAJdOmMxPOVCO1XldAUqkO86aE34_3XzOkvwCeHC7AJbdhUNTC6rYGhQzHyCvUTIwhp8rGigZbReu8nukDb_SOcY9PZeVPI4cmFzmknHg3hGL5XxeXrdpCrYL6xa3HMioDt33lNb49aA4TLk5t1HmJUvHgtJ-ub_sx1qRFr9xynqQcA5I?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgIvmPIydbwShzC-bXIvkhzlFvp-qUfg4AFKvtItAVV6_NZ8hUvxj4eUY6BJ4goDs_ao6oSAms1HllCDAn2rl7_8f4P6_JTZ8CUl-zLcZekBdqF_bghSUn3mGHAzJe6Acy5_o8YhUdcoDVMV8XKQAAnDNHerfzPa9dKUQ9bWoH7oPzeQF6mbZIJEU-vCP8eYV5NmKRxyStLka9FhO5IYmUP9r-KOVbdS-DgKqGqMLi8dZoG_7d4wr26dzc?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1581004,42.9175734,0
+            143.1581702,42.917204,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月30日（西20南2・2号線）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgCcOfX1urZcAIAm_QG5ryBkHngPSgYhkqVvBjlgFtMnVHZuCRUhBUjKNKMyyRCFT1tcpWVKNjMadxT-J68-8dPW9pHPrG-6ogOqZZa7kf8S0TmP6XGPjXygD4L837UREAZEqdYXbeLZ8KoNnRxtqkMBBevJgY4hZ0-HC_MDfJlx8CkfMxkKlUs53_q0WwlkgR9FWiYavUVl1C2kb1LI2jwaroSsVHLstVzCvJnyyIDRknBW2Qeuz-tybo?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZifEl9JZA8Q-EgErauLzg5ltCbnUp9P7YHNv9U34fi7g9aNDxLbW_KJ7wFUpKvpW-ExKMNs7-uLbfzHaCvn_vfwYuAPc5i_hNyqGjM7my88iWX_SgHa-3eiqVr1Au1_xMwKR5SU4wC1z0jCa5Pj3TtjsHlXez2ne70kTVHYsLTuj4pkOOX3CvL2GDEyJ5tZ4uHSePhdkEtwr74-wfGa3j8A5zV7NrpNEy7rNSNdAElZzwLglHBrUogcIVM?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-7394</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgCcOfX1urZcAIAm_QG5ryBkHngPSgYhkqVvBjlgFtMnVHZuCRUhBUjKNKMyyRCFT1tcpWVKNjMadxT-J68-8dPW9pHPrG-6ogOqZZa7kf8S0TmP6XGPjXygD4L837UREAZEqdYXbeLZ8KoNnRxtqkMBBevJgY4hZ0-HC_MDfJlx8CkfMxkKlUs53_q0WwlkgR9FWiYavUVl1C2kb1LI2jwaroSsVHLstVzCvJnyyIDRknBW2Qeuz-tybo?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZifEl9JZA8Q-EgErauLzg5ltCbnUp9P7YHNv9U34fi7g9aNDxLbW_KJ7wFUpKvpW-ExKMNs7-uLbfzHaCvn_vfwYuAPc5i_hNyqGjM7my88iWX_SgHa-3eiqVr1Au1_xMwKR5SU4wC1z0jCa5Pj3TtjsHlXez2ne70kTVHYsLTuj4pkOOX3CvL2GDEyJ5tZ4uHSePhdkEtwr74-wfGa3j8A5zV7NrpNEy7rNSNdAElZzwLglHBrUogcIVM?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1454783,42.9203405,0
+            143.1507783,42.9207177,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月29日（北2線線）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgVdQzQdywW0lpukHzQMkOQwI2oQF0rDczXerEIwPgSPOpVY4k2UT4hG6amN1t5Yy2tm5R2M-o57zWDep3w54ME08yax-w9_n10SBUk9WKVidwq3d_WaX0iFICydLDFuduMzikE5PrrYnP_pvfjfhUJqTS6S7l3Ycr9pXib2xBMqwEgqBxsWs5J8HmgQHp17uUjkfCJpT0d8Wd-1IZfAEC7A6GTfv29eVjMp8EZBc4KxjiLMT-TzNOwfUc?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjd2dt8ewOqhSPRKwSNo6oCbBFMFhgPdqOC72dEx6CxL4agEk_JWY-PWvGTMUVpFTvFKFNn62LfwKgCYul82YQBwWnWpmZt3KeXo4SyMLbdRPsmI6kJMie7xKCZdvhozu_rjPujrQGVkDECbdQ5ljBSty72HF2KZYgVNfX88zM9nD4puzt_OJnKNL2mnOHTBAydgiiIgO0PuKriY2XGBpTU_GJnrOCOribPH48J44EkK-8cbtq6trRr-sk?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-7588</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgVdQzQdywW0lpukHzQMkOQwI2oQF0rDczXerEIwPgSPOpVY4k2UT4hG6amN1t5Yy2tm5R2M-o57zWDep3w54ME08yax-w9_n10SBUk9WKVidwq3d_WaX0iFICydLDFuduMzikE5PrrYnP_pvfjfhUJqTS6S7l3Ycr9pXib2xBMqwEgqBxsWs5J8HmgQHp17uUjkfCJpT0d8Wd-1IZfAEC7A6GTfv29eVjMp8EZBc4KxjiLMT-TzNOwfUc?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjd2dt8ewOqhSPRKwSNo6oCbBFMFhgPdqOC72dEx6CxL4agEk_JWY-PWvGTMUVpFTvFKFNn62LfwKgCYul82YQBwWnWpmZt3KeXo4SyMLbdRPsmI6kJMie7xKCZdvhozu_rjPujrQGVkDECbdQ5ljBSty72HF2KZYgVNfX88zM9nD4puzt_OJnKNL2mnOHTBAydgiiIgO0PuKriY2XGBpTU_GJnrOCOribPH48J44EkK-8cbtq6trRr-sk?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1486747,42.9381648,0
+            143.1553051,42.9386046,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月29日（西8号北甲線）</name>
+        <styleUrl>#line-000000-7394-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1553051,42.9386046,0
+            143.1559489,42.9336404,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月2日（西17北1・3号線）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjEGTjRmF3-2B0xpMESLoQMtSp88_QEwrz83MghEaYcgETc_DPp5cNH6O7cAEEO8G5uDV1Btx4rTFKFlvOfmvORsIvoS9xKaruW24Z2ebLtaQQoREwvymWDIs5R-3tdHlsQDsybMBVc3vPgSjuPjPxYzXODAyLYaCkUwSN7RoDiXoJdcMdeP0Wu-m9JJMsalLFdnVsEvL8-Nq3QUhR6qIf3Vt_p81eWbSY2NKcw8XE1QWN2iUxg46A-iVM?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhFzwvLxwElKB27hGisO3cNG9VwGakzcQhz8YIgVfGfJKnIxHEdppxqf2e55jBE3VdM4k-UMUeuPvLuyFO30T3VmNmBgHQoWYRjEEgnT-WOWt3KCpcLDtMkkjaTGcYZYDMHw0PgR2JIdllpo_bRkSgHOaXDo47rXnnIrvDNoQTuSwGIfCPy_BM3SdJ3vPK4iK63AhopS1Qfj8YDHK34cvhwuo1pKw-44vDhYJP8icqnelSwWMeaHiL7SR8?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-7394</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjEGTjRmF3-2B0xpMESLoQMtSp88_QEwrz83MghEaYcgETc_DPp5cNH6O7cAEEO8G5uDV1Btx4rTFKFlvOfmvORsIvoS9xKaruW24Z2ebLtaQQoREwvymWDIs5R-3tdHlsQDsybMBVc3vPgSjuPjPxYzXODAyLYaCkUwSN7RoDiXoJdcMdeP0Wu-m9JJMsalLFdnVsEvL8-Nq3QUhR6qIf3Vt_p81eWbSY2NKcw8XE1QWN2iUxg46A-iVM?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhFzwvLxwElKB27hGisO3cNG9VwGakzcQhz8YIgVfGfJKnIxHEdppxqf2e55jBE3VdM4k-UMUeuPvLuyFO30T3VmNmBgHQoWYRjEEgnT-WOWt3KCpcLDtMkkjaTGcYZYDMHw0PgR2JIdllpo_bRkSgHOaXDo47rXnnIrvDNoQTuSwGIfCPy_BM3SdJ3vPK4iK63AhopS1Qfj8YDHK34cvhwuo1pKw-44vDhYJP8icqnelSwWMeaHiL7SR8?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1650518,42.9342402,0
+            143.1653308,42.9318365,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月2日（西17北1・1号線外）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZh7W4bF6u2Dk8n80MijjsirNpK8BlwMyZeb1l7ZxRauHO72P8PwvEdunt0V8G1dAzDRtOdpSBcIOv1f-Q-Mp35Zg7-2RW9f0EfXPvaextRdrSc5-ePJ_4x3x2H68IVj-TADxeI6FppuVo23C7U_Nb8XW-iJlcyTc32ZKKQFbztQjSDEkaaYFf1ZuAHbYhbEthAsI5vCETQv4DCsgkl8tazSQK-100MQRhNrLk30fGn8L999mgdcRF2TrVs?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhlCE_BYvL_PzJyGjxWINGeNKquCq8gVp83tzX_RIg7pyydGgJNf9QFbp3L2QOHFl5zo8XK5IE4Zn8aXWoexcdvRHrK3CAyjJ8j8DiH-372_iOfiyBCA1EPsP8GdWBI-jEziZlvKhQ_D6ayHLxQrCOuhB3dYS77h8V0a5TYrddPz9jBsl6fEyQVXX9tMuH_rW5bwC9mJXU-UNjI76jbE6S__busLVDDYxV9nqQjmigfLrHmAKJSCrqxtxE?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-7200</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZh7W4bF6u2Dk8n80MijjsirNpK8BlwMyZeb1l7ZxRauHO72P8PwvEdunt0V8G1dAzDRtOdpSBcIOv1f-Q-Mp35Zg7-2RW9f0EfXPvaextRdrSc5-ePJ_4x3x2H68IVj-TADxeI6FppuVo23C7U_Nb8XW-iJlcyTc32ZKKQFbztQjSDEkaaYFf1ZuAHbYhbEthAsI5vCETQv4DCsgkl8tazSQK-100MQRhNrLk30fGn8L999mgdcRF2TrVs?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhlCE_BYvL_PzJyGjxWINGeNKquCq8gVp83tzX_RIg7pyydGgJNf9QFbp3L2QOHFl5zo8XK5IE4Zn8aXWoexcdvRHrK3CAyjJ8j8DiH-372_iOfiyBCA1EPsP8GdWBI-jEziZlvKhQ_D6ayHLxQrCOuhB3dYS77h8V0a5TYrddPz9jBsl6fEyQVXX9tMuH_rW5bwC9mJXU-UNjI76jbE6S__busLVDDYxV9nqQjmigfLrHmAKJSCrqxtxE?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1633137,42.9316323,0
+            143.1765746,42.9325907,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月2日（西17北1・4号線）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhsEiWhrqWv8nglROQpatPRlGx3FbJOYE8lnbDSIRoBw_ZbbjkMTl7Jahim9UifrsMfgcxM9F6YnH3F4UNJyrV2zFMbM_-ZwhVzRuAdNc50Co-7zSXHtqHMgj1nV4UWQdNuT0a28llM-CR3PwRZYcyvp6gzZ_rNmtyeR5SwGwMkK0SDsMaBIQ7RYsL1wsDnt7peNJBI16wqRO74GSWpVJUGJYfuFM6kHr1nzQm-Ms5KI40WBYiCMot4XV4?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgz46zmj9Gm3dUuOFG2e-yWFuJNLbIvEUQSfsnndtVat5Y5OOUFTXz9KOjtT311UA_QJRQMP4duO2cXdquOVEkGdR4dFGmoZ63YYiE3xVGnyoRzYCIp3zntnyJmR6ILLW9xBMUUB0SoMt2RSRH1u0xHD1mHII_7n6LSe0g_EA3blpQLvkef-SBPBdWYvUn72JSVpZD26suqcmktTx5i9HjxaI6Ki24-fJcwmCJFFZJcGilKruCw6pExnqk?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-7975</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhsEiWhrqWv8nglROQpatPRlGx3FbJOYE8lnbDSIRoBw_ZbbjkMTl7Jahim9UifrsMfgcxM9F6YnH3F4UNJyrV2zFMbM_-ZwhVzRuAdNc50Co-7zSXHtqHMgj1nV4UWQdNuT0a28llM-CR3PwRZYcyvp6gzZ_rNmtyeR5SwGwMkK0SDsMaBIQ7RYsL1wsDnt7peNJBI16wqRO74GSWpVJUGJYfuFM6kHr1nzQm-Ms5KI40WBYiCMot4XV4?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgz46zmj9Gm3dUuOFG2e-yWFuJNLbIvEUQSfsnndtVat5Y5OOUFTXz9KOjtT311UA_QJRQMP4duO2cXdquOVEkGdR4dFGmoZ63YYiE3xVGnyoRzYCIp3zntnyJmR6ILLW9xBMUUB0SoMt2RSRH1u0xHD1mHII_7n6LSe0g_EA3blpQLvkef-SBPBdWYvUn72JSVpZD26suqcmktTx5i9HjxaI6Ki24-fJcwmCJFFZJcGilKruCw6pExnqk?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1664538,42.9318234,0
+            143.1667542,42.9295139,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月30日（南6線甲線）</name>
+        <styleUrl>#line-000000-7588-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1745537,42.8998006,0
+            143.1808408,42.9002565,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月31日（南7線西線）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjXvW4VwwTMrPCs3TQonbjYLDx2cGh7mrEAhR2ArxYU24uRr-WmjiiFOpECq2yyMF40fZANKjL9IBqLjTLNoS-JXbqZ_8Nb7RgHrfS0jpb6ztrwcQ608VKGIWfSOQBNE3SuBUYFXA7X_uE_vVTNPKT9l4iqNoPETrhycbNqA2gmvkXQaHMUx2lfxvdpqzFWnuRrDbpEytj_xuRAs7aLx3SIlIqK6Ynlxkteh8_I2zZytVD-j9DkWWlJzP0?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZg0BEcv_FkGyfvxWp8xxf74tltKTeCnl0xkSsqRz7nwxy_fOwZNbUTIdhy7oZ8Oa-Y-ZJdSec1NwW0qXDMMSWuWzchDXXdTwCRLd4_EZz92RLsnuZMvAje6j4weboEdrjv1FNIWoGN0P_8dgS9JtZMWQLS66TwLTpL9TjIqifjoMCWnJG7GVZLPzmAuMSmcsZTFlG5aWaXiPXBA5whRJfXLezoZjG3JscL5HJ_Mh5VxMJKXOPLm3vP6V6A?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-7200</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjXvW4VwwTMrPCs3TQonbjYLDx2cGh7mrEAhR2ArxYU24uRr-WmjiiFOpECq2yyMF40fZANKjL9IBqLjTLNoS-JXbqZ_8Nb7RgHrfS0jpb6ztrwcQ608VKGIWfSOQBNE3SuBUYFXA7X_uE_vVTNPKT9l4iqNoPETrhycbNqA2gmvkXQaHMUx2lfxvdpqzFWnuRrDbpEytj_xuRAs7aLx3SIlIqK6Ynlxkteh8_I2zZytVD-j9DkWWlJzP0?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZg0BEcv_FkGyfvxWp8xxf74tltKTeCnl0xkSsqRz7nwxy_fOwZNbUTIdhy7oZ8Oa-Y-ZJdSec1NwW0qXDMMSWuWzchDXXdTwCRLd4_EZz92RLsnuZMvAje6j4weboEdrjv1FNIWoGN0P_8dgS9JtZMWQLS66TwLTpL9TjIqifjoMCWnJG7GVZLPzmAuMSmcsZTFlG5aWaXiPXBA5whRJfXLezoZjG3JscL5HJ_Mh5VxMJKXOPLm3vP6V6A?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1755307,42.8949266,0
+            143.2005503,42.8966558,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月31日（南26丁目西線外）</name>
+        <styleUrl>#line-000000-8169-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1879649,42.9007816,0
+            143.191441,42.9010331,0
+            143.1920418,42.8962545,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月31日（南町東・32号線）</name>
+        <styleUrl>#line-000000-7006-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1823859,42.8903691,0
+            143.18436,42.8904634,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月1日（光南・南20丁目線）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjy8kHGT3EkPggCGAAvbA6jnrjO4FluuRSPtPE1kArga-AksJxijjxhDVMLwmVfMfao6L45idMq6fAD9RotCetfvS6Pd8PBPP7kTL065EufdBPP2HT1Se7qP6weBMGd5wkUclqE8hKVNXgsmfhpOhZPEhfzGTdAW8PRwBc52Oi_pZ4QaiDUbHFlaS8hFRFu3PKkBpJ96KTnvNEHBRcJFWshoRPL9EFKP8X2QiwMywhPiJm6PYENmx0rfQE?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhcYFNOGoujQsaUWCBQ6AGZKdiJKywk-_WjVfz3A-x7k3QUrhsyneY7wL3hNHkVYk6oWVI9GKlZZYpFSBoAhh2ExhxufWHqhyd8Q3zV_GojeM6sf_i-QrX7LJkI2M_QpH__8XlS0R2UemIkAajZRfwBQFducZ0y8ITrdHYCwQE92m4W5FS7EJ_5sh4r_17tSQ2i2kTO3qJiCM6pYNwZwJCPj5wNlDlOHm-MRfZeKwV-VLCfMsiWDSxHprI?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-6813</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjy8kHGT3EkPggCGAAvbA6jnrjO4FluuRSPtPE1kArga-AksJxijjxhDVMLwmVfMfao6L45idMq6fAD9RotCetfvS6Pd8PBPP7kTL065EufdBPP2HT1Se7qP6weBMGd5wkUclqE8hKVNXgsmfhpOhZPEhfzGTdAW8PRwBc52Oi_pZ4QaiDUbHFlaS8hFRFu3PKkBpJ96KTnvNEHBRcJFWshoRPL9EFKP8X2QiwMywhPiJm6PYENmx0rfQE?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhcYFNOGoujQsaUWCBQ6AGZKdiJKywk-_WjVfz3A-x7k3QUrhsyneY7wL3hNHkVYk6oWVI9GKlZZYpFSBoAhh2ExhxufWHqhyd8Q3zV_GojeM6sf_i-QrX7LJkI2M_QpH__8XlS0R2UemIkAajZRfwBQFducZ0y8ITrdHYCwQE92m4W5FS7EJ_5sh4r_17tSQ2i2kTO3qJiCM6pYNwZwJCPj5wNlDlOHm-MRfZeKwV-VLCfMsiWDSxHprI?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.213712,42.9091302,0
+            143.2205784,42.9096017,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月1日（光南・南5線線）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjyHAWSMvjHRfbByETbt67XBDZMD-Y8xX__P9zGILoBEf8KCctQWCVR8VyRqg1gvfJ2GzL9tKB_KPilCXphdzfs5G54qvteBUnxtfrDELuzvj9LsVd533fmN4QEdVLDn5CtzxjlXbJBv2TTQFyFmTvEoMcSb-2cbpDqx0Y-PKm58AiiVLsU6WjHZ9Zde16ClcdGdXhRWWz3AiktJYNaX3NnNHs4S6Kb-qlS7Mb6Rg2eUnmP24CVmBoZi-c?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZj8k-puBp-yGUAChVVMezmOnTDV6bLgUs979NmzIcnBoWq4q8pULU_PsOWVKE7DjF-Slk4tIuCKfzlOJnFrlMrHalov9wBwuO6IzBoFXcirBqA3X4my8DxZ9WOiM5tV6TJxSRn810RIu9mHBIIcsnk7bX9s-FIJWXZD_xbkdiACDf7KvUQbFKkXRD2yad-ckAZD5W-QlzsDpcM4gRJwaFIS8LHxbJ_rS3-wm95WnJ8Fujeb2KpLuGdmYcg?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-7588</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjyHAWSMvjHRfbByETbt67XBDZMD-Y8xX__P9zGILoBEf8KCctQWCVR8VyRqg1gvfJ2GzL9tKB_KPilCXphdzfs5G54qvteBUnxtfrDELuzvj9LsVd533fmN4QEdVLDn5CtzxjlXbJBv2TTQFyFmTvEoMcSb-2cbpDqx0Y-PKm58AiiVLsU6WjHZ9Zde16ClcdGdXhRWWz3AiktJYNaX3NnNHs4S6Kb-qlS7Mb6Rg2eUnmP24CVmBoZi-c?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZj8k-puBp-yGUAChVVMezmOnTDV6bLgUs979NmzIcnBoWq4q8pULU_PsOWVKE7DjF-Slk4tIuCKfzlOJnFrlMrHalov9wBwuO6IzBoFXcirBqA3X4my8DxZ9WOiM5tV6TJxSRn810RIu9mHBIIcsnk7bX9s-FIJWXZD_xbkdiACDf7KvUQbFKkXRD2yad-ckAZD5W-QlzsDpcM4gRJwaFIS8LHxbJ_rS3-wm95WnJ8Fujeb2KpLuGdmYcg?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.2139909,42.9076494,0
+            143.2208359,42.908168,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月5日（柏・弥生通線）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZh9PMXrUQyL0EChu5o0hegC-zDXh9ci0EhyUjYO4ytKhZQIcSSWTt6Wau3UpMtwDaab-dly8tLX83oz7RTsRoRsME8Vm55l5dkDkGErFmDPQ11blEtLLSSh2BFzSA5TGAeGkGDsBPZMsDboq2-aU2KqYKUs_tRFQfp7tpq3Ws6nTNFnml3n6Ib_5X3zV0fLokQmwEF6YQBGqYLBX5aaRxJV5aD8G-F-pYR8HJ8SHsVqVrPdFSVzY_k-R50?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZi_zX6D3fZKmiCkhoGE_1Tb5AurVfuDytJRGiKuqxX9rcMERxoNd1fRCseJK-mqFMXys6Q81W1otXawRDeOhDmAW4E1z3TnRraoJeV-aUh7NiyIi5xL2YnzF6fQcTOc_p55U670kKC95exIgiIp8USk2Uc3B60_9uPLY5q7jkGYnrTCxv7mSA_pIHFMvXkybgkKl-o4gNYE0985qTVrbxdf7AHB9Ec6GnOlTkhZfPQO5B-mq-HnyembgeE?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-7394</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZh9PMXrUQyL0EChu5o0hegC-zDXh9ci0EhyUjYO4ytKhZQIcSSWTt6Wau3UpMtwDaab-dly8tLX83oz7RTsRoRsME8Vm55l5dkDkGErFmDPQ11blEtLLSSh2BFzSA5TGAeGkGDsBPZMsDboq2-aU2KqYKUs_tRFQfp7tpq3Ws6nTNFnml3n6Ib_5X3zV0fLokQmwEF6YQBGqYLBX5aaRxJV5aD8G-F-pYR8HJ8SHsVqVrPdFSVzY_k-R50?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZi_zX6D3fZKmiCkhoGE_1Tb5AurVfuDytJRGiKuqxX9rcMERxoNd1fRCseJK-mqFMXys6Q81W1otXawRDeOhDmAW4E1z3TnRraoJeV-aUh7NiyIi5xL2YnzF6fQcTOc_p55U670kKC95exIgiIp8USk2Uc3B60_9uPLY5q7jkGYnrTCxv7mSA_pIHFMvXkybgkKl-o4gNYE0985qTVrbxdf7AHB9Ec6GnOlTkhZfPQO5B-mq-HnyembgeE?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.2236195,42.9129733,0
+            143.2231689,42.9100974,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月1日（依田町・西線）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZirUpvLOpZLUml9RU403I1ow24zkxgKsjYCISOzAf4fgQV5bAHKF2qGysD0-vkoWkt_oT5pU6DaKXTv22-Ojv1wp1TQcapQkU83WF60pqKVw7LAOqQ_BMJPQBkjmxBEQeQp0FuOzJjBMOrzc4wLgaw_GPcY4MTyBH7ItoWlJi9soN2MYHGSahr-fCbBkO5L1hTEnoBPtwbeXsvmznph-kYXWOs_1hJAa31_Xj1xaKPFxH8IxTQoq473A10?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZik4MV0wwf1-V7-Tz-tT62n0sWv-wrJfy2ItmxUsyITtaYvZrBLTNyYVRex8mTTsofrIXrkUynnohUdF_IZs3P8tLeiZmZm4nFFXdAIETwBOfFVB2rrgiKo8lcBXwwdvo0IUMHkY_nEGT9_4Dx5EH9szPvuXdXNEPUGZRYWiNDzcwYNbE0GUE9DQgYcSmRbS0My4w6UZxfVpDrO-eLflt3qaJMq_TsLtFU1n5wyPwuhKUTXUekMcGpXyQA?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-7006</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZirUpvLOpZLUml9RU403I1ow24zkxgKsjYCISOzAf4fgQV5bAHKF2qGysD0-vkoWkt_oT5pU6DaKXTv22-Ojv1wp1TQcapQkU83WF60pqKVw7LAOqQ_BMJPQBkjmxBEQeQp0FuOzJjBMOrzc4wLgaw_GPcY4MTyBH7ItoWlJi9soN2MYHGSahr-fCbBkO5L1hTEnoBPtwbeXsvmznph-kYXWOs_1hJAa31_Xj1xaKPFxH8IxTQoq473A10?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZik4MV0wwf1-V7-Tz-tT62n0sWv-wrJfy2ItmxUsyITtaYvZrBLTNyYVRex8mTTsofrIXrkUynnohUdF_IZs3P8tLeiZmZm4nFFXdAIETwBOfFVB2rrgiKo8lcBXwwdvo0IUMHkY_nEGT9_4Dx5EH9szPvuXdXNEPUGZRYWiNDzcwYNbE0GUE9DQgYcSmRbS0My4w6UZxfVpDrO-eLflt3qaJMq_TsLtFU1n5wyPwuhKUTXUekMcGpXyQA?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.2131072,42.929333,0
+            143.2134344,42.926886,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月1日（依田町・1号線）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjzfuzBzmBOGGwdPfrFtuMu_W_5eU1nBv0Pvg_ga1Wn7WYhv0SjL0wCxiV1YK_ktN_ohYQoLoMRx0nbQeADkCPRKGAf3TXbxLr1kwcaIZfYW_jxj3EKawsGHGl7j3_Jor7Dqo6SgGRo-JlIXNQ1jM6aS4jeSYqtdPFe7qfrJrfOjDvDcHQ3m2Tgv82hoVHZk28BpQCbZDk_zUuYqqvY0CgHZUjgVp43RrcRwkiZtha-9RDCdyKbiTIXmW4?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgfDepzkH8Fwixm9DfW37o89YSOwB-jOupo9sSbA2uvTM10nJxDZyG5ww-mU2T6ylnMSFEYoLs-xTSahhe6GtTDaKnJYQzq9ECSZGkuQ_0ALYKW_6Y-jii_4AGpMiVO9Eis7csuO6EB8d76R5sg_CreppnwewJbPkgQUWTxVI6ui7_FAHR5sgf5NNtHh30pfnxJV4mi5o2o4KC7vdi1lc2RoClb4SYwx4vawTdjOlbNi7tEpzm97YSdxpM?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-7588</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjzfuzBzmBOGGwdPfrFtuMu_W_5eU1nBv0Pvg_ga1Wn7WYhv0SjL0wCxiV1YK_ktN_ohYQoLoMRx0nbQeADkCPRKGAf3TXbxLr1kwcaIZfYW_jxj3EKawsGHGl7j3_Jor7Dqo6SgGRo-JlIXNQ1jM6aS4jeSYqtdPFe7qfrJrfOjDvDcHQ3m2Tgv82hoVHZk28BpQCbZDk_zUuYqqvY0CgHZUjgVp43RrcRwkiZtha-9RDCdyKbiTIXmW4?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgfDepzkH8Fwixm9DfW37o89YSOwB-jOupo9sSbA2uvTM10nJxDZyG5ww-mU2T6ylnMSFEYoLs-xTSahhe6GtTDaKnJYQzq9ECSZGkuQ_0ALYKW_6Y-jii_4AGpMiVO9Eis7csuO6EB8d76R5sg_CreppnwewJbPkgQUWTxVI6ui7_FAHR5sgf5NNtHh30pfnxJV4mi5o2o4KC7vdi1lc2RoClb4SYwx4vawTdjOlbNi7tEpzm97YSdxpM?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.2143823,42.9290058,0
+            143.2133309,42.9278903,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月1～3日（新町国道線）</name>
+        <styleUrl>#line-000000-7781-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1867305,42.9208705,0
+            143.1869558,42.921939,0
+            143.1870845,42.9222454,0
+            143.1875351,42.9238952,0
+            143.1884098,42.9249567,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月1～3日（柏林台通線）</name>
+        <styleUrl>#line-000000-7394-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1863428,42.9248752,0
+            143.1863643,42.9247613,0
+            143.1877215,42.9241524,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月1～3日（新町・西郊線）</name>
+        <styleUrl>#line-000000-7006-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1876303,42.9249234,0
+            143.1881506,42.9246956,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月1～3日（新町・9号線）</name>
+        <styleUrl>#line-000000-7200-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1862299,42.9215809,0
+            143.1865839,42.9215848,0
+            143.1869558,42.921939,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月5日（西4号北甲線）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZi8QypXkkEKOJ9xpSOA7XWx4ILqdiE5pmJ1V_1AJZ51IYXxZiulXeJ3ssg5IOvFA_7VBM5HfwuToqOdBt-3jOinFs8hmFtSTl2kenRDX33PrdS2rydhPAYBY4J1ijgQ2qsWxFfe62UCqxg1cRTweJ70htv2qX-m_uUAHevbEHtWdADW46ZvaANjbCr9Ah8TVkVrnAKjV7OKJWQTouPduPVk6orjWQyDUvNgc9hwbpfbVUBVZK4SvSwSbQ8?fife=s16383" height="200" width="auto" /><br><br>排雪後]]></description>
+        <styleUrl>#line-000000-7781</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZi8QypXkkEKOJ9xpSOA7XWx4ILqdiE5pmJ1V_1AJZ51IYXxZiulXeJ3ssg5IOvFA_7VBM5HfwuToqOdBt-3jOinFs8hmFtSTl2kenRDX33PrdS2rydhPAYBY4J1ijgQ2qsWxFfe62UCqxg1cRTweJ70htv2qX-m_uUAHevbEHtWdADW46ZvaANjbCr9Ah8TVkVrnAKjV7OKJWQTouPduPVk6orjWQyDUvNgc9hwbpfbVUBVZK4SvSwSbQ8?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1824139,42.9404957,0
+            143.1827036,42.9383358,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月25日（南6線線）</name>
+        <styleUrl>#line-000000-9384-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1574252,42.898594,0
+            143.1471685,42.8978552,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年1月25日（西9号南乙線）</name>
+        <styleUrl>#line-000000-9384-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.153214,42.9032277,0
+            143.1539007,42.8983393,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月3日（別府空港南町・西7号線）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgn35P3sTN0ZwUcZW5EmRiQXzbTphAtl_MnPp3glfSPTGzAy89iqqI9IpUN_yVCsqGHRRzRgJ5WGdZ-SSZQuWQIQk6eG5u7wpSxwjPsjZ7kLd_hUVCDmCsXQOivbkCXyGwTY_LCVZnma4L5YmGwyPNk_ETDZ3qopZy7c9K1vH7oF1g5cb-gCfm4It2p24YRxP2haYrkAgfq-L7RmnfiLGBSJO24QfCipX0a2fVHgQG0AJEVadBsSE2_H9Y?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZg7FEPOMD2tlK8wNIo8vylddjXXVhzMCBorU4704SH0-8A7XUx7Q57f93I4Y-ojEx6YN2VQlPJQl-GQRCsGUcFhEHJwmuNVv2fbH8NYnvgl-lgMkJfD8vO4b-38t4mlvM7tDLMLch0zxrcew9IXXnr4TN8kLCVoYq0Dt1nOc6T8-2RMBKj7RcX_keHZ_17dB9MJe-4B5X5Egh97Nh3IUAFk1qdk-BIMDZQTE73XM-w_hbJJQwBpcbFXY38?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-6425</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgn35P3sTN0ZwUcZW5EmRiQXzbTphAtl_MnPp3glfSPTGzAy89iqqI9IpUN_yVCsqGHRRzRgJ5WGdZ-SSZQuWQIQk6eG5u7wpSxwjPsjZ7kLd_hUVCDmCsXQOivbkCXyGwTY_LCVZnma4L5YmGwyPNk_ETDZ3qopZy7c9K1vH7oF1g5cb-gCfm4It2p24YRxP2haYrkAgfq-L7RmnfiLGBSJO24QfCipX0a2fVHgQG0AJEVadBsSE2_H9Y?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZg7FEPOMD2tlK8wNIo8vylddjXXVhzMCBorU4704SH0-8A7XUx7Q57f93I4Y-ojEx6YN2VQlPJQl-GQRCsGUcFhEHJwmuNVv2fbH8NYnvgl-lgMkJfD8vO4b-38t4mlvM7tDLMLch0zxrcew9IXXnr4TN8kLCVoYq0Dt1nOc6T8-2RMBKj7RcX_keHZ_17dB9MJe-4B5X5Egh97Nh3IUAFk1qdk-BIMDZQTE73XM-w_hbJJQwBpcbFXY38?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1650082,42.8804481,0
+            143.169289,42.8843239,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月5日（稲田町西・41号線）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgHRLOpqs5cbUj44SOwLehjm_0-XU34iD32ugfqyc-NIvV01j2IX1HU3Sl2j-hS59LhWk7OHmSWOVngmczb3Za89NX3XAqE15s5zcNr_Q7-DC6FanuFkH6Y7d44gQc8cE5-mcHCrdp_maUa4O0IHcBExTCChjAniasSNZV9iUijaq5cuw2h3p0qYZmwmRFtIcoaJM_hwCI04YWzYYsD1PkbSDsklEajHCVXd16_RSVCyTMzpulTrkWqdQQ?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZiiCbFK5Cx0oQ_78eCjwc34m8JWB0KPXIGxqIGUb536jnD-iQy-C5c6hAHmEdMxSra5JzJ9-kl3IeqenJssr_D_lz5XrB5v9vzwY4CIjnUPgVzHDIxgVN8KIKtYMjiMD6tmk9wdrhk-1OzaVu_jdqermI5a5XBJhjk4XhM_3wTaPuMpyQbqAA499VH5bh27s4LeZ7gZW15mceTsnIeTDsQne5YO82NNiU2pKKqk-Ur3b61wazfGxllCIs0?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-8363</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgHRLOpqs5cbUj44SOwLehjm_0-XU34iD32ugfqyc-NIvV01j2IX1HU3Sl2j-hS59LhWk7OHmSWOVngmczb3Za89NX3XAqE15s5zcNr_Q7-DC6FanuFkH6Y7d44gQc8cE5-mcHCrdp_maUa4O0IHcBExTCChjAniasSNZV9iUijaq5cuw2h3p0qYZmwmRFtIcoaJM_hwCI04YWzYYsD1PkbSDsklEajHCVXd16_RSVCyTMzpulTrkWqdQQ?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZiiCbFK5Cx0oQ_78eCjwc34m8JWB0KPXIGxqIGUb536jnD-iQy-C5c6hAHmEdMxSra5JzJ9-kl3IeqenJssr_D_lz5XrB5v9vzwY4CIjnUPgVzHDIxgVN8KIKtYMjiMD6tmk9wdrhk-1OzaVu_jdqermI5a5XBJhjk4XhM_3wTaPuMpyQbqAA499VH5bh27s4LeZ7gZW15mceTsnIeTDsQne5YO82NNiU2pKKqk-Ur3b61wazfGxllCIs0?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1831708,42.8836612,0
+            143.1853488,42.8838184,0
+            143.1857297,42.8839285,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月6日（大空町・87号線）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhdQWOWPkiNhLGZnQTSSCW59yZaoPFDHkzpedVE5EKHeTWMpaV-4oedq7rY-4sA6vBjzgUMKBEtvC_0c2uD-Q2xeY5OBwSAJ5s1xSdtKmUDBkqw4L70U4RAz6n6caY7qqI_kN7SKxfkF0HXpkJPo8k7ovTxhDuNLvAQlpmGt3FDXxE6KtuZrw8AJ-oKgNJXbB5K_5XV7LbyhN33j2bSHEZqnlaaggJ6-0TPKYpjaKArcvjukeLZFcc5P_o?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgF-mmRmccXIYDoUv0yOpF7TV6W6uImESEVlIbGOvQazlacShQHTZudmxV-_PQuu54lzabvN9I2MFT58wWgADh-X1LswYZkmOouS4IIpYhtQuTKfv3mHazujrLk99z4DP47HU0SiLQDbgndWLRd3hUmUX8X0axDie43iven3EwX55aIWjPfbiDgWexTnUVQTZBNxknLX_N9L37qx6yKaxJO-qLpasfyb7WC_1ZlK3VCRw2HokQuDdc2cC8?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-7394</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhdQWOWPkiNhLGZnQTSSCW59yZaoPFDHkzpedVE5EKHeTWMpaV-4oedq7rY-4sA6vBjzgUMKBEtvC_0c2uD-Q2xeY5OBwSAJ5s1xSdtKmUDBkqw4L70U4RAz6n6caY7qqI_kN7SKxfkF0HXpkJPo8k7ovTxhDuNLvAQlpmGt3FDXxE6KtuZrw8AJ-oKgNJXbB5K_5XV7LbyhN33j2bSHEZqnlaaggJ6-0TPKYpjaKArcvjukeLZFcc5P_o?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgF-mmRmccXIYDoUv0yOpF7TV6W6uImESEVlIbGOvQazlacShQHTZudmxV-_PQuu54lzabvN9I2MFT58wWgADh-X1LswYZkmOouS4IIpYhtQuTKfv3mHazujrLk99z4DP47HU0SiLQDbgndWLRd3hUmUX8X0axDie43iven3EwX55aIWjPfbiDgWexTnUVQTZBNxknLX_N9L37qx6yKaxJO-qLpasfyb7WC_1ZlK3VCRw2HokQuDdc2cC8?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1469495,42.8827386,0
+            143.1472821,42.8803093,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月6日（西17南5・2号線）</name>
+        <styleUrl>#line-000000-8363-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1666098,42.9067925,0
+            143.1731115,42.9072483,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月6日（西18南5・2号線）</name>
+        <styleUrl>#line-000000-8556-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1661752,42.9067853,0
+            143.1463698,42.9053236,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年2月6日（西20南5・1号線）</name>
+        <styleUrl>#line-000000-8169-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1489569,42.9079389,0
+            143.1496006,42.903094,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年3月1日（南9丁目西甲線）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhcDk8uBMTHi56W9FyRNwRG8SMskmeacDfi5DTrhw798O2NMFZqZuq590z8pcikjezIQORTwhZcD-SqfwAoC_wiQpkus8P6DMXtoLc_WV-0y5OM3mMJk0rwSDbRc8mR0PStid3FR0M_Po3QTeFf4JQlQy3Zf3GpnCqAfC8ftwd_H1wWOPdXrueQnhIyFso-_lA5p02aAyQsuJHXCIcUjZjIU5XWKuAWIw2ewLb3lihAdYHStfzZbmDc7rU?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgJlluMUmoa7wIXEh4N02zrt8OzCZDO24hH4kEu_QHeKBqTJtCcsXMSNRYZYi8ER2ySpbLfXE9QD29X4QuJbujQ4dwKbYmKLdqynM_Y89CAfDphUA4hIBmhpooN7j4DJm8HGOQ4LR2EdX7gr4n4r13sFw0MmsE30R0PuKwo28OoEP_CAIzxzjj6uUow85iJ0_4_Oo1ttltr6jZv947wzo0x0S6imoO7BLE0XDTKRA5z6suwovPy7f76REQ?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-7975</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZhcDk8uBMTHi56W9FyRNwRG8SMskmeacDfi5DTrhw798O2NMFZqZuq590z8pcikjezIQORTwhZcD-SqfwAoC_wiQpkus8P6DMXtoLc_WV-0y5OM3mMJk0rwSDbRc8mR0PStid3FR0M_Po3QTeFf4JQlQy3Zf3GpnCqAfC8ftwd_H1wWOPdXrueQnhIyFso-_lA5p02aAyQsuJHXCIcUjZjIU5XWKuAWIw2ewLb3lihAdYHStfzZbmDc7rU?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZgJlluMUmoa7wIXEh4N02zrt8OzCZDO24hH4kEu_QHeKBqTJtCcsXMSNRYZYi8ER2ySpbLfXE9QD29X4QuJbujQ4dwKbYmKLdqynM_Y89CAfDphUA4hIBmhpooN7j4DJm8HGOQ4LR2EdX7gr4n4r13sFw0MmsE30R0PuKwo28OoEP_CAIzxzjj6uUow85iJ0_4_Oo1ttltr6jZv947wzo0x0S6imoO7BLE0XDTKRA5z6suwovPy7f76REQ?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.2022763,42.9213714,0
+            143.2037247,42.9214775,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年3月1日（南10丁目西甲線）</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZi5lxZBBNYeRBWNBiAOHFDQyzyDyYEoVjV6PcZSlS5DhBUi4I_A76_Fb32F44BgNP335l-LDiI4ohfpsZgec_7iZCWhg7A0lrn_s3aIwtJA6ZkGjjdPAj8OvRPuarH_6r03bD3ojlQFMP2pPGIG-rtNKhvvkfaliCefhEY4Ioqty8rOw4eiS2oSnhsQcdRgevV8t_pM5f97QVpwyYlcFM0JrF6fu_5Km3509J6hD2doMSHBvaOe5QrC3jI?fife=s16383" height="200" width="auto" /><br><br>排雪後<br><br><img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjbowAwbHIbnfF8tf7iQ5YnuVv0o0HZGjLbLwrMQjqj-FPpueSIUT9phLb0SNlTWxX5tkXaoymvfyeLyCf_CAQVtf79twtqFlx-4WYr-sdHf42VUCQIP5xuXheBRm-hqFM3UHfesblFEorUroi9GB50G_4Ez_9Le960Bs1KjnGq3kV29PcG3HHn2TcIyKukEScAqMPWp7JC5pVAzOnbZkmj2o_FCycZxR2rZxP15m982FW03qO0bmCYAp4?fife=s16383" height="200" width="auto" />]]></description>
+        <styleUrl>#line-000000-7588</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZi5lxZBBNYeRBWNBiAOHFDQyzyDyYEoVjV6PcZSlS5DhBUi4I_A76_Fb32F44BgNP335l-LDiI4ohfpsZgec_7iZCWhg7A0lrn_s3aIwtJA6ZkGjjdPAj8OvRPuarH_6r03bD3ojlQFMP2pPGIG-rtNKhvvkfaliCefhEY4Ioqty8rOw4eiS2oSnhsQcdRgevV8t_pM5f97QVpwyYlcFM0JrF6fu_5Km3509J6hD2doMSHBvaOe5QrC3jI?fife=s16383 https://mymaps.usercontent.google.com/hostedimage/m/*/3ABkJAZjbowAwbHIbnfF8tf7iQ5YnuVv0o0HZGjLbLwrMQjqj-FPpueSIUT9phLb0SNlTWxX5tkXaoymvfyeLyCf_CAQVtf79twtqFlx-4WYr-sdHf42VUCQIP5xuXheBRm-hqFM3UHfesblFEorUroi9GB50G_4Ez_9Le960Bs1KjnGq3kV29PcG3HHn2TcIyKukEScAqMPWp7JC5pVAzOnbZkmj2o_FCycZxR2rZxP15m982FW03qO0bmCYAp4?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.2024207,42.9202229,0
+            143.2038852,42.9203211,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年3月1日（西20南2・2号線）</name>
+        <styleUrl>#line-000000-7781-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.1454783,42.9203405,0
+            143.1507783,42.9207177,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>令和6年3月8日（南8丁目西線）</name>
+        <styleUrl>#line-000000-8363-nodesc</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            143.2020424,42.9225314,0
+            143.1989793,42.9223193,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>無題のレイヤ</name>
+    </Folder>
+  </Document>
+</kml>
