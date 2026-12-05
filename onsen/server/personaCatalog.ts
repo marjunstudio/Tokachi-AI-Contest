@@ -23,6 +23,29 @@ export const PERSONAS: readonly PersonaInfo[] = [
   { id: "toji", label: "湯治の先生", description: "泉質や湯温から、体の調子に合う湯を説明" }
 ];
 
+/**
+ * キャラ絵の表情。使い分けの例:
+ *   normal 選んだとき・待っているとき / thinking AI が考えている間 / smile ふつうのおすすめ /
+ *   confident 合い具合が高いとき / caring 体を気づかう本音のとき / troubled 温泉と関係ない質問 /
+ *   surprised 意外な要望 / sorry AI が使えず簡易版に戻ったとき
+ */
+export const PERSONA_EXPRESSIONS = [
+  "normal", "thinking", "smile", "confident", "caring", "troubled", "surprised", "sorry"
+] as const;
+export type PersonaExpression = (typeof PERSONA_EXPRESSIONS)[number];
+
+/**
+ * キャラ絵の場所（onsen/public/personas/ に置いてある）。
+ * size: "face" は顔まわり 256×256（丸いアイコン向き）、"full" は全体 512×512。背景は生成り色。
+ */
+export function personaImageUrl(
+  id: PersonaId,
+  expression: PersonaExpression = "normal",
+  size: "face" | "full" = "face"
+): string {
+  return `/personas/${id}/${expression}${size === "face" ? "-face" : ""}.webp`;
+}
+
 export function isPersonaId(value: unknown): value is PersonaId {
   return typeof value === "string" && (PERSONA_IDS as readonly string[]).includes(value);
 }
