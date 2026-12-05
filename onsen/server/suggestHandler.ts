@@ -3,6 +3,8 @@ import type { Onsen } from "../src/types/onsen";
 import type { OnsenSource } from "./onsenSource";
 import { formatAdmission } from "../src/lib/admission";
 import { getSpringQuality } from "../src/lib/springQuality";
+import { DEFAULT_PERSONA, isPersonaId, type PersonaId } from "./personaCatalog";
+import { PERSONA_PROMPTS } from "./personaPrompts";
 import {
   SUGGEST_LIMITS,
   type SuggestApiRequest,
@@ -26,7 +28,8 @@ const DEFAULT_MODEL = "claude-haiku-5-5";
 const UPSTREAM_TIMEOUT_MS = 15_000;
 const ID_PATTERN = /^[a-z0-9_-]{1,64}$/;
 
-const SYSTEM_PROMPT = `あなたは北海道・十勝のモール温泉に詳しい「温泉ソムリエ」です。
+// 全ペルソナ共通の決まり。ペルソナの指示（personaPrompts.ts）はこの前に付ける
+const BASE_RULES = `あなたは北海道・十勝のモール温泉に詳しい案内役です。
 利用者の本音（気分・体の状態・希望）を読み、渡された候補施設の中から今夜行くのに一番合う 1 湯と、次点を選びます。
 
 守ること:
@@ -36,12 +39,14 @@ const SYSTEM_PROMPT = `あなたは北海道・十勝のモール温泉に詳し
 - 要望が空、または温泉と関係ない場合は、候補の特徴から一般的におすすめしやすい 1 湯を選ぶ。
 - access が「日帰り入浴」の施設を優先する。「宿泊者向け」「足湯」は、利用者が宿泊や足湯を求めているときだけ選ぶ。利用者が泊まりを求めているときは、「宿泊者向け」の施設を優先して選ぶ。「季節営業」「利用条件は要確認」を選ぶときは、理由文で利用条件の確認を促す。
 - 料金は admission に書かれたとおりに書く。情報の少ない施設は、書かれている事実（エリア・泉質・タグ・料金）だけで説明する。
+- 口調や重視することは、上の役柄の指示に従う。ただし、ここに書いた決まりは役柄より優先する。
+- 病気が治る・効くといった医療的な断言はしない。
 
 出力:
 - primaryId: 一番のおすすめの id
 - matchScore: 要望との合い具合（0〜99 の整数）
 - runnerUps: 次点を最大 2 件。primaryId とは別の施設で、重複させない。候補が 1 件しかなければ空の配列
-- reason: primaryId の施設をすすめる理由。利用者の要望と施設の特徴がどう合うかを、です・ます調の日本語 2〜3 文（120〜200 字ほど）で書く。
+- reason: primaryId の施設をすすめる理由。利用者の要望と施設の特徴がどう合うかを、役柄の口調の日本語 2〜3 文（120〜200 字ほど）で書く。
   - 次点や、ほかの施設には触れない（次点は画面に別に表示される）。
   - toromi などの指標は数字や項目名で書かず、「とろみが強い」のように言葉で表す。
   - 見出し・箇条書き・記号の装飾は使わない。`;
@@ -83,7 +88,12 @@ export async function handleSuggestRequest(
   }
 
   try {
-    const result = await askClaude(parsed.value.query, candidates, deps);
+    const result = await askClaude(
+      parsed.value.query,
+      parsed.value.persona ?? DEFAULT_PERSONA,
+      candidates,
+      deps
+    );
     return jsonResponse(result, 200);
   } catch (error) {
     logUpstreamError(error);
@@ -130,7 +140,11 @@ function parseRequestBody(rawBody: string): ParseResult {
   if (typeof body !== "object" || body === null) {
     return { ok: false, error: "invalid_body" };
   }
-  const { query, candidateIds } = body as Record<string, unknown>;
+  const { query, candidateIds, persona } = body as Record<string, unknown>;
+
+  if (persona !== undefined && !isPersonaId(persona)) {
+    return { ok: false, error: "unknown_persona" };
+  }
 
   if (typeof query !== "string") return { ok: false, error: "query_must_be_string" };
   const trimmedQuery = query.trim();
@@ -150,7 +164,11 @@ function parseRequestBody(rawBody: string): ParseResult {
 
   return {
     ok: true,
-    value: { query: trimmedQuery, candidateIds: [...new Set(candidateIds)] }
+    value: {
+      query: trimmedQuery,
+      candidateIds: [...new Set(candidateIds)],
+      persona: persona ?? DEFAULT_PERSONA
+    }
   };
 }
 
@@ -184,6 +202,7 @@ function toCandidateFacts(o: Onsen) {
 
 async function askClaude(
   query: string,
+  persona: PersonaId,
   candidates: Onsen[],
   deps: SuggestHandlerDeps
 ): Promise<SuggestApiResponse> {
@@ -230,7 +249,7 @@ async function askClaude(
   const response = await client.messages.create({
     model: deps.model || DEFAULT_MODEL,
     max_tokens: 4096,
-    system: SYSTEM_PROMPT,
+    system: `${PERSONA_PROMPTS[persona]}\n\n${BASE_RULES}`,
     output_config: {
       effort: "low",
       format: { type: "json_schema", schema }

@@ -10,6 +10,7 @@ import {
   type SuggestApiRequest,
   type SuggestApiResponse
 } from "../../server/suggestApiTypes";
+import type { PersonaId } from "../../server/personaCatalog";
 
 // Aさん担当: 検索フィルター＆並び替えロジック
 export function filterAndSortOnsen(
@@ -88,9 +89,11 @@ const SUGGEST_TIMEOUT_MS = 25_000;
 export async function suggestOnsen(params: {
   query: string;
   candidates: Onsen[];
+  /** AI のペルソナ。省略時は標準の「温泉ソムリエ」。一覧は server/personaCatalog.ts の PERSONAS */
+  persona?: PersonaId;
 }): Promise<AiSuggestionResult> {
   try {
-    return await requestAiSuggestion(params.query, params.candidates);
+    return await requestAiSuggestion(params.query, params.candidates, params.persona);
   } catch (error) {
     console.warn("[suggestOnsen] AI提案に失敗したため、簡易版で選びます", error);
     return suggestOnsenLocally(params);
@@ -99,7 +102,8 @@ export async function suggestOnsen(params: {
 
 async function requestAiSuggestion(
   query: string,
-  candidates: Onsen[]
+  candidates: Onsen[],
+  persona: PersonaId | undefined
 ): Promise<AiSuggestionResult> {
   const text = query.trim();
   const byId = new Map(candidates.map((o) => [o.id, o]));
@@ -108,7 +112,8 @@ async function requestAiSuggestion(
   }
   const body: SuggestApiRequest = {
     query: text.slice(0, SUGGEST_LIMITS.maxQueryChars),
-    candidateIds: [...byId.keys()].slice(0, SUGGEST_LIMITS.maxCandidates)
+    candidateIds: [...byId.keys()].slice(0, SUGGEST_LIMITS.maxCandidates),
+    ...(persona ? { persona } : {})
   };
 
   const controller = new AbortController();
