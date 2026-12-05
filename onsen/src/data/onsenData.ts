@@ -26,8 +26,7 @@ export const TOKACHI_ONSEN_DATA: Onsen[] = [
       "定員3名のコンパクトなサウナで5分蒸され、水風呂で締める",
       "仕上げにもう一度モール湯に2分浸かって湯冷めを防ぐ"
     ],
-    afterCombo: "帯広駅方面でインデアンまちなか店に寄るか、セイコーマートのホットシェフで温かい食事を買って帰るルート。",
-    baseReports: { torotoro: 28, quiet: 12, coldWater: 15 }
+    afterCombo: "帯広駅方面でインデアンまちなか店に寄るか、セイコーマートのホットシェフで温かい食事を買って帰るルート。"
   },
   {
     id: "himawari",
@@ -52,8 +51,7 @@ export const TOKACHI_ONSEN_DATA: Onsen[] = [
       "日高山脈系の冷たい伏流水水風呂に45秒入る",
       "外気浴5分を3セット繰り返す"
     ],
-    afterCombo: "館内の手作り食事処でそのまま食事するか、帰り道に帯広市内のインデアンへ。",
-    baseReports: { torotoro: 19, quiet: 9, coldWater: 42 }
+    afterCombo: "館内の手作り食事処でそのまま食事するか、帰り道に帯広市内のインデアンへ。"
   },
   {
     id: "tanukinosato",
@@ -78,8 +76,7 @@ export const TOKACHI_ONSEN_DATA: Onsen[] = [
       "地下水の水風呂と交互浴を2セット行う",
       "湯冷めしにくいので軽く拭いて帰路へ"
     ],
-    afterCombo: "中心部からすぐのため、帰り道にインデアンへ鍋持参で寄るのも手軽。",
-    baseReports: { torotoro: 34, quiet: 21, coldWater: 11 }
+    afterCombo: "中心部からすぐのため、帰り道にインデアンへ鍋持参で寄るのも手軽。"
   },
   {
     id: "roma",
@@ -104,8 +101,7 @@ export const TOKACHI_ONSEN_DATA: Onsen[] = [
       "湯上がりは併設の「ローマの泉食堂」で水分と塩分を補給",
       "休憩所で10分ほど落ち着いてから帰宅"
     ],
-    afterCombo: "併設の「ローマの泉食堂」で昔ながらのラーメンや豚丼を食べて帰るのが定番。",
-    baseReports: { torotoro: 26, quiet: 16, coldWater: 14 }
+    afterCombo: "併設の「ローマの泉食堂」で昔ながらのラーメンや豚丼を食べて帰るのが定番。"
   },
   {
     id: "suikoen",
@@ -130,8 +126,7 @@ export const TOKACHI_ONSEN_DATA: Onsen[] = [
       "露天風呂と寝湯で外の冷たい空気を感じながら長湯",
       "サウナを1セットだけ入れてすっきり上がる"
     ],
-    afterCombo: "東エリアからインデアンやスーパーへ寄りやすい立地。",
-    baseReports: { torotoro: 22, quiet: 8, coldWater: 18 }
+    afterCombo: "東エリアからインデアンやスーパーへ寄りやすい立地。"
   },
   {
     id: "konan",
@@ -156,8 +151,7 @@ export const TOKACHI_ONSEN_DATA: Onsen[] = [
       "水風呂で締めて頭をはっきりさせる",
       "湯上がりに十勝晴れの朝の空気を吸って出発"
     ],
-    afterCombo: "朝風呂のあと、地元のパン屋（満寿屋・麦音など）で焼きたてパンを買う流れが快適。",
-    baseReports: { torotoro: 21, quiet: 18, coldWater: 23 }
+    afterCombo: "朝風呂のあと、地元のパン屋（満寿屋・麦音など）で焼きたてパンを買う流れが快適。"
   },
   {
     id: "yayoinoyu",
@@ -182,8 +176,7 @@ export const TOKACHI_ONSEN_DATA: Onsen[] = [
       "高温サウナかミストサウナで軽く発汗",
       "休憩スペースで水分補給してから帰宅"
     ],
-    afterCombo: "西18条周辺は飲食店が多く、館内食事処も充実している。",
-    baseReports: { torotoro: 15, quiet: 10, coldWater: 16 }
+    afterCombo: "西18条周辺は飲食店が多く、館内食事処も充実している。"
   },
   {
     id: "hokkaidohotel",
@@ -208,8 +201,7 @@ export const TOKACHI_ONSEN_DATA: Onsen[] = [
       "札内川伏流水の水風呂から森の外気浴へ",
       "仕上げに露天のモール泉に浸かって上がる"
     ],
-    afterCombo: "ホテルラウンジでひと息つくか、帯広中心部でゆっくり夕食へ。",
-    baseReports: { torotoro: 24, quiet: 29, coldWater: 31 }
+    afterCombo: "ホテルラウンジでひと息つくか、帯広中心部でゆっくり夕食へ。"
   },
   {
     id: "hounomai",
@@ -234,8 +226,7 @@ export const TOKACHI_ONSEN_DATA: Onsen[] = [
       "水風呂と外気浴で頭をすっきりさせる",
       "十勝川を越えずそのまま音更エリアへすぐ帰宅"
     ],
-    afterCombo: "木野大通沿いにインデアン音更店やスーパー、プロノが揃う便利な帰り道。",
-    baseReports: { torotoro: 20, quiet: 14, coldWater: 27 }
+    afterCombo: "木野大通沿いにインデアン音更店やスーパー、プロノが揃う便利な帰り道。"
   },
   {
     id: "tokachigawa",
@@ -260,8 +251,7 @@ export const TOKACHI_ONSEN_DATA: Onsen[] = [
       "化粧水のようなしっとり感を感じながら長湯",
       "ガーデンスパ方面の夜景を横目に帰路へ"
     ],
-    afterCombo: "帰り道に音更のローカルカフェや道の駅おとふけ方面へ寄り道ドライブ。",
-    baseReports: { torotoro: 38, quiet: 25, coldWater: 12 }
+    afterCombo: "帰り道に音更のローカルカフェや道の駅おとふけ方面へ寄り道ドライブ。"
   },
   {
     id: "yuyukan",
@@ -286,8 +276,7 @@ export const TOKACHI_ONSEN_DATA: Onsen[] = [
       "適温の源泉で長めに浸かり、芯の冷えを抜く",
       "夜の静かなドライブでそのまま帰宅"
     ],
-    afterCombo: "遅い時間なら帯広へ戻る途中のセイコーマートで牛乳やホットシェフを調達。",
-    baseReports: { torotoro: 45, quiet: 22, coldWater: 9 }
+    afterCombo: "遅い時間なら帯広へ戻る途中のセイコーマートで牛乳やホットシェフを調達。"
   },
   {
     id: "hananoyu",
@@ -312,7 +301,6 @@ export const TOKACHI_ONSEN_DATA: Onsen[] = [
       "館内着に着替えて休憩処でゆっくり過ごす",
       "帰り前にもう一度モール泉に浸かって締める"
     ],
-    afterCombo: "館内食事処でゆっくり食べるか、幕別・札内エリアの食堂へ。",
-    baseReports: { torotoro: 18, quiet: 15, coldWater: 13 }
+    afterCombo: "館内食事処でゆっくり食べるか、幕別・札内エリアの食堂へ。"
   }
 ];

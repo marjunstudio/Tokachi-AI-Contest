@@ -57,11 +57,10 @@ npm run build
   - `onsen/src/types/onsen.ts`（データ型定義）
   - `onsen/src/App.tsx` / `App.module.css`（画面全体の繋ぎ込み）
   - `onsen/src/components/Header.tsx` / `Header.module.css`
-- **A担当（データ・AI・天気ロジック）**
+- **A担当（データ・AIロジック）**
   - `onsen/src/data/onsenData.ts`
   - `onsen/src/lib/onsenRepository.ts`
   - `onsen/src/lib/suggestOnsen.ts`
-  - `onsen/src/lib/weather.ts`
 - **B担当（左カラム：検索・AI相談UI）**
   - `onsen/src/components/SearchPanel.tsx` / `SearchPanel.module.css`
   - `onsen/src/components/AiConsultPanel.tsx` / `AiConsultPanel.module.css`

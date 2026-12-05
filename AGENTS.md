@@ -39,7 +39,6 @@ npm --prefix onsen run build
   - `onsen/src/data/onsenData.ts`
   - `onsen/src/lib/onsenRepository.ts`
   - `onsen/src/lib/suggestOnsen.ts`
-  - `onsen/src/lib/weather.ts`
 - **検索・AI相談UI担当**:
   - `onsen/src/components/SearchPanel.tsx` / `.module.css`
   - `onsen/src/components/AiConsultPanel.tsx` / `.module.css`

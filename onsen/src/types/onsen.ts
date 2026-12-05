@@ -1,7 +1,5 @@
 export type AreaName = "帯広" | "音更" | "幕別";
 
-export type WeatherMode = "cold" | "freeze" | "snow";
-
 export type SortKey = "default" | "toromi" | "sauna" | "mania";
 
 export type FilterFlagKey =
@@ -11,14 +9,6 @@ export type FilterFlagKey =
   | "morning"
   | "lateNight"
   | "familyBath";
-
-export interface WeatherContext {
-  mode: WeatherMode;
-  label: string;
-  temp: string;
-  desc: string;
-  advice: string;
-}
 
 export interface OnsenMeters {
   toromi: number; // 1-5
@@ -33,14 +23,6 @@ export interface OnsenFlags {
   lateNight: boolean;
   familyBath: boolean;
 }
-
-export interface OnsenReportCounts {
-  torotoro: number;
-  quiet: number;
-  coldWater: number;
-}
-
-export type ReportKey = keyof OnsenReportCounts;
 
 export interface Onsen {
   id: string;
@@ -61,7 +43,6 @@ export interface Onsen {
   maniacFact: string;
   routine: string[];
   afterCombo: string;
-  baseReports: OnsenReportCounts;
 }
 
 export interface SearchFilterState {
