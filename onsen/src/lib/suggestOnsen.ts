@@ -109,26 +109,30 @@ async function requestAiSuggestion(
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), SUGGEST_TIMEOUT_MS);
-  let res: Response;
+  let data: Partial<SuggestApiResponse>;
   try {
-    res = await fetch(SUGGEST_API_URL, {
+    // 返事の本文を読み終えるまでを待ち時間に含める
+    const res = await fetch(SUGGEST_API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
       signal: controller.signal
     });
+    if (!res.ok) throw new Error(`suggest API status ${res.status}`);
+    data = (await res.json()) as Partial<SuggestApiResponse>;
   } finally {
     clearTimeout(timer);
   }
-  if (!res.ok) throw new Error(`suggest API status ${res.status}`);
-
-  const data = (await res.json()) as Partial<SuggestApiResponse>;
   const primary = typeof data.primaryId === "string" ? byId.get(data.primaryId) : undefined;
   if (!primary || typeof data.reason !== "string" || !data.reason) {
     throw new Error("suggest API returned an invalid result");
   }
   const runnerUps = (Array.isArray(data.runnerUps) ? data.runnerUps : [])
-    .filter((r) => byId.has(r.id) && r.id !== primary.id)
+    .filter(
+      (r): r is { id: string; score: number } =>
+        typeof r === "object" && r !== null && typeof r.id === "string" &&
+        byId.has(r.id) && r.id !== primary.id
+    )
     .slice(0, SUGGEST_LIMITS.maxRunnerUps)
     .map((r) => ({ id: r.id, score: Number(r.score) || 0 }));
 

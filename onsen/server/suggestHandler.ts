@@ -20,6 +20,8 @@ export interface SuggestHandlerDeps {
 }
 
 const DEFAULT_MODEL = "claude-haiku-5-5";
+/** AI の返事を待つ上限。画面側の待ち時間（25 秒）より短くする */
+const UPSTREAM_TIMEOUT_MS = 15_000;
 const ID_PATTERN = /^[a-z0-9_-]{1,64}$/;
 
 const SYSTEM_PROMPT = `あなたは北海道・十勝のモール温泉に詳しい「温泉ソムリエ」です。
@@ -56,8 +58,8 @@ export async function handleSuggestRequest(
     return jsonResponse({ error: "payload_too_large" }, 413);
   }
 
-  const rawBody = await request.text();
-  if (new TextEncoder().encode(rawBody).length > SUGGEST_LIMITS.maxBodyBytes) {
+  const rawBody = await readBodyWithLimit(request, SUGGEST_LIMITS.maxBodyBytes);
+  if (rawBody === null) {
     return jsonResponse({ error: "payload_too_large" }, 413);
   }
 
@@ -83,6 +85,31 @@ export async function handleSuggestRequest(
     logUpstreamError(error);
     return jsonResponse({ error: "upstream_failed" }, 502);
   }
+}
+
+/** 本文を少しずつ読み、上限を超えた時点で読むのをやめて null を返す（Content-Length の無い送信にも効く） */
+async function readBodyWithLimit(request: Request, limit: number): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const merged = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(merged);
 }
 
 type ParseResult =
@@ -152,7 +179,11 @@ async function askClaude(
   candidates: Onsen[],
   deps: SuggestHandlerDeps
 ): Promise<SuggestApiResponse> {
-  const client = new Anthropic({ apiKey: deps.apiKey, timeout: 20_000, maxRetries: 1 });
+  const client = new Anthropic({
+    apiKey: deps.apiKey,
+    timeout: UPSTREAM_TIMEOUT_MS,
+    maxRetries: 0 // やり直しはしない（画面側が簡易版に戻る。使いすぎ・待たせすぎを防ぐ）
+  });
   const ids = candidates.map((c) => c.id);
 
   const schema = {
@@ -184,7 +215,7 @@ async function askClaude(
     "</candidates>",
     "",
     "<user_request>",
-    query || "（要望なし。候補の中からおすすめを選んでください）",
+    neutralizeTags(query) || "（要望なし。候補の中からおすすめを選んでください）",
     "</user_request>"
   ].join("\n");
 
@@ -208,6 +239,11 @@ async function askClaude(
     .join("");
 
   return sanitizeModelOutput(JSON.parse(text), new Set(ids));
+}
+
+/** 利用者の文章でタグを閉じて偽の指示を混ぜられないよう、< > を全角に置き換える */
+function neutralizeTags(text: string): string {
+  return text.replace(/</g, "＜").replace(/>/g, "＞");
 }
 
 /** 構造化出力で形は保証されるが、念のため中身もコードで確かめて整える */
@@ -240,8 +276,16 @@ function sanitizeModelOutput(raw: unknown, allowedIds: Set<string>): SuggestApiR
     primaryId,
     matchScore: clampScore(out.matchScore),
     runnerUps,
-    reason: reason.slice(0, SUGGEST_LIMITS.maxReasonChars)
+    reason: truncateAtSentence(reason, SUGGEST_LIMITS.maxReasonChars)
   };
+}
+
+/** 長すぎる理由文は、上限内の最後の「。」で切る（文の途中で切れないように） */
+function truncateAtSentence(text: string, limit: number): string {
+  if (text.length <= limit) return text;
+  const head = text.slice(0, limit);
+  const end = head.lastIndexOf("。");
+  return end > 0 ? head.slice(0, end + 1) : head;
 }
 
 function clampScore(value: unknown): number {
