@@ -7,10 +7,20 @@ import type {
 } from "../types/onsen";
 import {
   SUGGEST_LIMITS,
+  type DialogueLine,
   type SuggestApiRequest,
   type SuggestApiResponse
 } from "../../server/suggestApiTypes";
-import { isAnswerExpression, type PersonaId } from "../../server/personaCatalog";
+import { isAnswerExpression, isPersonaId, type PersonaId } from "../../server/personaCatalog";
+
+export type { DialogueLine } from "../../server/suggestApiTypes";
+
+/**
+ * 対談の答え。ふつうの提案（AiSuggestionResult）に、2 人の会話 dialogue を足した形。
+ * dialogue は AI が答えたときだけ付く（簡易版 source: "local" のときは無い）。
+ * reason は 2 人の結論のまとめ、expression はまとめの表情。
+ */
+export type AiDialogueResult = AiSuggestionResult & { dialogue?: DialogueLine[] };
 
 // Aさん担当: 検索フィルター＆並び替えロジック
 export function filterAndSortOnsen(
@@ -85,6 +95,8 @@ const REASON_HIGHLIGHTS: Record<string, string> = {
 const SUGGEST_API_URL: string =
   (import.meta.env.VITE_SUGGEST_API_URL as string | undefined) || "/api/suggest";
 const SUGGEST_TIMEOUT_MS = 25_000;
+/** 対談は書く量が多いので長めに待つ（サーバー側の対談の待ち時間 合計 38 秒より長くする） */
+const DIALOGUE_TIMEOUT_MS = 45_000;
 
 export async function suggestOnsen(params: {
   query: string;
@@ -100,11 +112,41 @@ export async function suggestOnsen(params: {
   }
 }
 
+/**
+ * ペルソナ 2 人の対談で 1 湯を決める（画面から呼ぶ入口）。
+ * 2 人が 2〜3 言ずつ話し、最後に 2 人で 1 湯に決める。会話は結果の dialogue（ふつう 4〜6 行、多くて 8 行）に入る。
+ * - personas は一覧（PERSONAS）にある別々の 2 人。1 人目から話し始める
+ * - 2 人が正しくなければ（同じ人・知らない ID）、1 人目（使えなければ標準のソムリエ）のふつうの提案を返す（dialogue なし）
+ * - AI が使えないときは簡易版（source: "local"、dialogue なし）
+ */
+export async function suggestDialogue(params: {
+  query: string;
+  candidates: Onsen[];
+  personas: [PersonaId, PersonaId];
+}): Promise<AiDialogueResult> {
+  const [first, second] = params.personas ?? [];
+  if (!isPersonaId(first) || !isPersonaId(second) || first === second) {
+    console.warn("[suggestDialogue] 別々の 2 人が選ばれていないので、ふつうの提案にします", params.personas);
+    return suggestOnsen({
+      query: params.query,
+      candidates: params.candidates,
+      persona: isPersonaId(first) ? first : undefined
+    });
+  }
+  try {
+    return await requestAiSuggestion(params.query, params.candidates, first, [first, second]);
+  } catch (error) {
+    console.warn("[suggestDialogue] AI の対談に失敗したため、簡易版で選びます", error);
+    return suggestOnsenLocally(params);
+  }
+}
+
 async function requestAiSuggestion(
   query: string,
   candidates: Onsen[],
-  persona: PersonaId | undefined
-): Promise<AiSuggestionResult> {
+  persona: PersonaId | undefined,
+  dialoguePersonas?: [PersonaId, PersonaId]
+): Promise<AiDialogueResult> {
   const text = query.trim();
   const byId = new Map(candidates.map((o) => [o.id, o]));
   if (byId.size > SUGGEST_LIMITS.maxCandidates) {
@@ -113,11 +155,18 @@ async function requestAiSuggestion(
   const body: SuggestApiRequest = {
     query: text.slice(0, SUGGEST_LIMITS.maxQueryChars),
     candidateIds: [...byId.keys()].slice(0, SUGGEST_LIMITS.maxCandidates),
-    ...(persona ? { persona } : {})
+    ...(dialoguePersonas
+      ? { dialogue: { personas: dialoguePersonas } }
+      : persona
+        ? { persona }
+        : {})
   };
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), SUGGEST_TIMEOUT_MS);
+  const timer = setTimeout(
+    () => controller.abort(),
+    dialoguePersonas ? DIALOGUE_TIMEOUT_MS : SUGGEST_TIMEOUT_MS
+  );
   let data: Partial<SuggestApiResponse>;
   try {
     // 返事の本文を読み終えるまでを待ち時間に含める
@@ -145,6 +194,13 @@ async function requestAiSuggestion(
     .slice(0, SUGGEST_LIMITS.maxRunnerUps)
     .map((r) => ({ id: r.id, score: Number(r.score) || 0 }));
 
+  // 対談を頼んだのに会話が使えない形なら、失敗として簡易版に戻す（サーバーでも確かめているが念のため）
+  let dialogue: DialogueLine[] | undefined;
+  if (dialoguePersonas) {
+    dialogue = readDialogue(data.dialogue, dialoguePersonas);
+    if (!dialogue) throw new Error("suggest API returned an invalid dialogue");
+  }
+
   return {
     primaryId: primary.id,
     matchScore: Number(data.matchScore) || 0,
@@ -155,8 +211,38 @@ async function requestAiSuggestion(
     queryUsed: text || `絞り込み候補（${candidates.length}件）から自動選定`,
     // 答えでは「考え中」は使わない（考えている間は画面側が出す）。外れたらにっこり
     expression: isAnswerExpression(data.expression) ? data.expression : "smile",
-    source: "ai"
+    source: "ai",
+    ...(dialogue ? { dialogue } : {})
   };
+}
+
+function readDialogue(
+  value: unknown,
+  personas: [PersonaId, PersonaId]
+): DialogueLine[] | undefined {
+  // サーバーと同じ決まり（4〜8 行・1 人 2 回以上・1 行の長さ）で確かめる。途中で切ると合意の行が消えるので、切らずに断る
+  if (
+    !Array.isArray(value) ||
+    value.length < SUGGEST_LIMITS.minDialogueLines ||
+    value.length > SUGGEST_LIMITS.maxDialogueLines
+  ) {
+    return undefined;
+  }
+  const lines: DialogueLine[] = [];
+  for (const item of value) {
+    if (typeof item !== "object" || item === null) return undefined;
+    const { persona, text, expression } = item as Record<string, unknown>;
+    const speaker = personas.find((id) => id === persona);
+    if (!speaker) return undefined;
+    if (typeof text !== "string" || !text.trim()) return undefined;
+    lines.push({
+      persona: speaker,
+      text: text.trim().slice(0, SUGGEST_LIMITS.maxDialogueLineChars),
+      expression: isAnswerExpression(expression) ? expression : "normal"
+    });
+  }
+  if (personas.some((id) => lines.filter((l) => l.persona === id).length < 2)) return undefined;
+  return lines;
 }
 
 // 簡易版（AI が使えないときの代わり）。キーワードの一致で点数をつける
