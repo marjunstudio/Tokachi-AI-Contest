@@ -19,7 +19,7 @@ export interface SuggestApiResponse {
 export const SUGGEST_LIMITS = {
   maxBodyBytes: 8_192,
   maxQueryChars: 400,
-  maxCandidates: 30,
+  maxCandidates: 100, // 十勝全域の施設一覧（2026-12-06 時点で 62 件）を全部渡せるように
   maxReasonChars: 400,
   maxRunnerUps: 2
 } as const;
