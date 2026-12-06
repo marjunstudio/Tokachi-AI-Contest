@@ -35,6 +35,7 @@ function suggestApiDevPlugin(env: Record<string, string>): Plugin {
           const response = await mod.createSuggestHandler({
             ANTHROPIC_API_KEY: env.ANTHROPIC_API_KEY,
             SUGGEST_MODEL: env.SUGGEST_MODEL,
+            SUGGEST_NOW: env.SUGGEST_NOW,
             SUPABASE_URL: env.SUPABASE_URL,
             SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY,
             VITE_SUPABASE_URL: env.VITE_SUPABASE_URL,
