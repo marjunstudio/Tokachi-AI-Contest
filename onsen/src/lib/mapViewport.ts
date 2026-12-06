@@ -3,6 +3,7 @@ import type { LatLng } from "../types/onsen";
 
 export const TILE_SIZE = 256;
 export const MAX_MAP_ZOOM = 20;
+export const CURRENT_LOCATION_ZOOM = 15;
 export const HOKKAIDO_OVERVIEW_CENTER = { lat: 43.32, lng: 142.99 };
 export const OBIHIRO_INITIAL_VIEW = { center: { lat: 42.918, lng: 143.202 }, zoom: 13.5 };
 const EQUATOR_CIRCUMFERENCE_METERS = 2 * Math.PI * 6378137;
