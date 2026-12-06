@@ -1,3 +1,5 @@
+import { isBudgetAdmission } from "./admission";
+import { getSpringQuality, normalizeOnsenSearch } from "./springQuality";
 import type {
   AiSuggestionResult,
   Onsen,
@@ -9,30 +11,32 @@ export function filterAndSortOnsen(
   list: Onsen[],
   filter: SearchFilterState
 ): Onsen[] {
-  const kw = filter.keyword.trim().toLowerCase();
+  const terms = normalizeOnsenSearch(filter.keyword).split(/[\s#]+/).filter(Boolean);
 
   const filtered = list.filter((o) => {
     if (filter.area !== "すべて" && o.area !== filter.area) return false;
 
-    if (kw) {
-      const haystack = [
+    if (terms.length > 0) {
+      const spring = getSpringQuality(o.id);
+      const haystack = normalizeOnsenSearch([
         o.name,
         o.area,
         o.subArea,
-        o.spring,
+        o.access,
+        o.mapQuery,
+        spring.name,
+        ...spring.tags,
         o.maniacFact,
         ...o.tags,
         ...o.keywords
-      ]
-        .join(" ")
-        .toLowerCase();
-      if (!haystack.includes(kw)) return false;
+      ].join(" "));
+      if (!terms.every((term) => haystack.includes(term))) return false;
     }
 
     for (const flag of filter.flags) {
-      if (flag === "budget500" && !o.flags.budget500) return false;
-      if (flag === "richToromi" && o.meters.toromi < 4) return false;
-      if (flag === "strongSauna" && o.meters.sauna < 4) return false;
+      if (flag === "budget500" && !isBudgetAdmission(o.admission)) return false;
+      if (flag === "richToromi" && (o.meters?.toromi ?? 0) < 4) return false;
+      if (flag === "strongSauna" && (o.meters?.sauna ?? 0) < 4) return false;
       if (flag === "morning" && !o.flags.morning) return false;
       if (flag === "lateNight" && !o.flags.lateNight) return false;
       if (flag === "familyBath" && !o.flags.familyBath) return false;
@@ -43,11 +47,11 @@ export function filterAndSortOnsen(
 
   const sorted = [...filtered];
   if (filter.sort === "toromi") {
-    sorted.sort((a, b) => b.meters.toromi - a.meters.toromi || b.meters.mania - a.meters.mania);
+    sorted.sort((a, b) => (b.meters?.toromi ?? 0) - (a.meters?.toromi ?? 0) || (b.meters?.mania ?? 0) - (a.meters?.mania ?? 0));
   } else if (filter.sort === "sauna") {
-    sorted.sort((a, b) => b.meters.sauna - a.meters.sauna || b.meters.toromi - a.meters.toromi);
+    sorted.sort((a, b) => (b.meters?.sauna ?? 0) - (a.meters?.sauna ?? 0) || (b.meters?.toromi ?? 0) - (a.meters?.toromi ?? 0));
   } else if (filter.sort === "mania") {
-    sorted.sort((a, b) => b.meters.mania - a.meters.mania || b.meters.toromi - a.meters.toromi);
+    sorted.sort((a, b) => (b.meters?.mania ?? 0) - (a.meters?.mania ?? 0) || (b.meters?.toromi ?? 0) - (a.meters?.toromi ?? 0));
   }
 
   return sorted;
@@ -58,14 +62,13 @@ const REASON_HIGHLIGHTS: Record<string, string> = {
   himawari: "白樺の香るフィンランド式サウナと、日高山脈の伏流水水風呂の組み合わせで頭をすっきりリセットできます。",
   tanukinosato: "マンション半地下の穴場感とpH8.9の強いとろみ。静かに湯と向き合いたい夜にちょうど良い一湯です。",
   roma: "昭和51年開業のレトロな空間と地下1,200mの源泉100%。そのまま館内食堂でラーメンまで完結します。",
-  suikoen: "500円前後で露天・寝湯・電気風呂・サウナまで揃う使い勝手の良さが強みです。日常の疲れを気負わず流せます。",
+  suikoen: "露天・寝湯・電気風呂・サウナまで揃う使い勝手の良さが強みです。日常の疲れを気負わず流せます。",
   konan: "朝6時から源泉100%かけ流しとセルフロウリュに入れる希少な銭湯。熱めの湯で気持ちよく体を起こせます。",
   yayoinoyu: "保温力が高い塩化物泉の「熱の湯」なので湯冷めしにくく、洞窟風呂や壺風呂でのんびり過ごせます。",
   hokkaidohotel: "モール温泉をサウナ石にかける名物「モーリュ」と森の露天風呂で、街中にいながら非日常を味わえます。",
   hounomai: "音更・木野エリアで銭湯価格の源泉かけ流し＋オートロウリュ。帰り道の動線も含めて負担が少ない選択です。",
-  tokachigawa: "植物性モール温泉の発祥地で、十勝川の開放的な景色と濃厚な琥珀色の湯をゆっくり堪能できます。",
   yuyukan: "植物繊維が沈殿するほど濃厚なモール泉と23:30までの営業。遅い時間でも焦らず浸かれるのが安心です。",
-  hananoyu: "十勝平野を見渡す露天と低温オンドル、館内着つきで時間を気にせずのんびり過ごせます。"
+  hananoyu: "十勝平野を見渡す露天と低温オンドルを備え、時間を気にせずのんびり過ごせます。"
 };
 
 // Aさん担当: AI提案インターフェース
@@ -85,10 +88,10 @@ export async function suggestOnsen(params: {
     o.keywords.forEach((kw) => {
       if (text.includes(kw)) score += 11;
     });
-    if (text.includes(o.name) || text.includes(o.area) || text.includes(o.subArea)) {
+    if ([o.name, o.shortName, o.area, o.subArea].some((part) => text.includes(part))) {
       score += 18;
     }
-    score += o.meters.mania * 1.4 + o.meters.toromi * 1.1;
+    score += (o.meters?.mania ?? 0) * 1.4 + (o.meters?.toromi ?? 0) * 1.1;
 
     return { onsen: o, score: Math.min(99, Math.round(score)) };
   });
@@ -102,8 +105,8 @@ export async function suggestOnsen(params: {
   }));
 
   const intro = text
-    ? `「${text.slice(0, 42)}${text.length > 42 ? "…" : ""}」の条件を踏まえて、`
-    : `絞り込んだ ${candidates.length} 件の候補から、`;
+    ? `「${text.slice(0, 42)}${text.length > 42 ? "…" : ""}」の相談内容を踏まえ、`
+    : `絞り込んだ${candidates.length}件の候補から、`;
 
   const reason = `${intro}『${primary.onsen.name}』を選びました。${REASON_HIGHLIGHTS[primary.onsen.id] ?? ""}`;
 

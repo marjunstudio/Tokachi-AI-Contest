@@ -1,8 +1,14 @@
 import { TOKACHI_ONSEN_DATA } from "../data/onsenData";
-import type { AreaName, Onsen } from "../types/onsen";
+import {
+  TOKACHI_AREAS,
+  type Admission,
+  type AreaName,
+  type BathAccess,
+  type Onsen
+} from "../types/onsen";
 import { supabase } from "./supabaseClient";
 
-// Aさん担当: 温泉データ取得・更新の Repository 層
+// Aさん担当: 温泉データ取得の Repository 層
 // 環境変数（VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY）が設定されていれば Supabase から取得し、
 // 未設定または取得失敗時はローカル静的データ（onsenData.ts）へフォールバックする。
 
@@ -11,30 +17,30 @@ interface OnsenRow {
   name: string;
   short_name: string;
   sub_area: string;
-  price_label: string;
-  price_value: number;
+  admission: Admission;
   hours: string;
-  spring: string;
-  map_x: number | string;
-  map_y: number | string;
+  hours_source_url: string | null;
+  latitude: number | string;
+  longitude: number | string;
+  access: BathAccess;
+  source_url: string;
   map_query: string;
-  toromi: number;
-  temp: number;
-  sauna: number;
-  mania: number;
-  is_budget_500: boolean;
+  toromi: number | null;
+  temp: number | null;
+  sauna: number | null;
+  mania: number | null;
   is_morning: boolean;
   is_late_night: boolean;
   is_family_bath: boolean;
   tags: string[] | null;
   keywords: string[] | null;
   routine: string[] | null;
-  maniac_fact: string;
-  after_combo: string;
+  maniac_fact: string | null;
+  after_combo: string | null;
   area: { name: string } | { name: string }[] | null;
 }
 
-const VALID_AREAS: ReadonlySet<string> = new Set<AreaName>(["帯広", "音更", "幕別"]);
+const VALID_AREAS: ReadonlySet<string> = new Set<AreaName>(TOKACHI_AREAS);
 
 function resolveAreaName(area: OnsenRow["area"]): AreaName {
   const name = Array.isArray(area) ? area[0]?.name : area?.name;
@@ -45,38 +51,48 @@ function resolveAreaName(area: OnsenRow["area"]): AreaName {
 }
 
 function mapRowToOnsen(row: OnsenRow): Onsen {
+  const hasMeters =
+    row.toromi != null &&
+    row.temp != null &&
+    row.sauna != null &&
+    row.mania != null;
+
   return {
     id: row.slug,
     name: row.name,
     shortName: row.short_name,
     area: resolveAreaName(row.area),
     subArea: row.sub_area,
-    price: row.price_label,
-    priceValue: row.price_value,
+    admission: row.admission,
     hours: row.hours,
-    spring: row.spring,
+    ...(row.hours_source_url ? { hoursSourceUrl: row.hours_source_url } : {}),
     coords: {
-      x: Number(row.map_x),
-      y: Number(row.map_y)
+      lat: Number(row.latitude),
+      lng: Number(row.longitude)
     },
+    access: row.access,
+    sourceUrl: row.source_url,
     mapQuery: row.map_query,
-    meters: {
-      toromi: row.toromi,
-      temp: row.temp,
-      sauna: row.sauna,
-      mania: row.mania
-    },
+    ...(hasMeters
+      ? {
+          meters: {
+            toromi: row.toromi as number,
+            temp: row.temp as number,
+            sauna: row.sauna as number,
+            mania: row.mania as number
+          }
+        }
+      : {}),
     flags: {
-      budget500: row.is_budget_500,
       morning: row.is_morning,
       lateNight: row.is_late_night,
       familyBath: row.is_family_bath
     },
     tags: row.tags ?? [],
     keywords: row.keywords ?? [],
-    maniacFact: row.maniac_fact,
+    maniacFact: row.maniac_fact ?? "",
     routine: row.routine ?? [],
-    afterCombo: row.after_combo
+    afterCombo: row.after_combo ?? ""
   };
 }
 
@@ -93,18 +109,18 @@ export async function fetchOnsenList(): Promise<Onsen[]> {
         "name",
         "short_name",
         "sub_area",
-        "price_label",
-        "price_value",
+        "admission",
         "hours",
-        "spring",
-        "map_x",
-        "map_y",
+        "hours_source_url",
+        "latitude",
+        "longitude",
+        "access",
+        "source_url",
         "map_query",
         "toromi",
         "temp",
         "sauna",
         "mania",
-        "is_budget_500",
         "is_morning",
         "is_late_night",
         "is_family_bath",
@@ -116,7 +132,7 @@ export async function fetchOnsenList(): Promise<Onsen[]> {
         "area:areas(name)"
       ].join(", ")
     )
-    .order("created_at", { ascending: true });
+    .order("display_order", { ascending: true });
 
   if (error || !data || data.length === 0) {
     console.warn("Supabase からの温泉データ取得に失敗したため静的データを使用します:", error);

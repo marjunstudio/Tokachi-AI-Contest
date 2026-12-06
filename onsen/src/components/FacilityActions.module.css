@@ -1,0 +1,242 @@
+.titleActions {
+  --action-size: clamp(34px, (var(--facility-width, 100vw) - var(--detail-back-size, 40px) - 30px) / 6, var(--detail-back-size, 40px));
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: var(--action-size);
+  height: var(--action-size);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--panel-shadow, none);
+  color: var(--text-muted);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.iconButton:is(:hover, :focus-visible, :active) {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+:global([data-mobile-map]) .titleActions {
+  --action-size: clamp(34px, (100vw - var(--mobile-left) - var(--mobile-right) - 64px) / 6, 40px);
+  align-items: center;
+}
+
+.websiteIcon {
+  position: relative;
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.websiteIcon::before {
+  position: absolute;
+  inset: -1.5px 4px;
+  border-inline: 1.5px solid currentColor;
+  border-radius: 50%;
+  content: "";
+}
+
+.websiteIcon::after {
+  width: 100%;
+  border-top: 1.5px solid currentColor;
+  content: "";
+}
+
+.googleFallback {
+  color: #4285f4;
+  font: 700 18px/1 system-ui, sans-serif;
+}
+
+.googleMapsFallback {
+  font: 18px/1 system-ui, sans-serif;
+}
+
+.appleMapsFallback {
+  color: #1672bf;
+  font: 700 21px/1 system-ui, sans-serif;
+  transform: rotate(-42deg);
+}
+
+.phoneIcon {
+  position: relative;
+  width: 17px;
+  height: 5.5px;
+  border: 1.5px solid currentColor;
+  border-top: 0;
+  border-radius: 0 0 7px 7px / 0 0 3.5px 3.5px;
+  transform: rotate(45deg);
+}
+
+.phoneIcon::before,
+.phoneIcon::after {
+  position: absolute;
+  top: -1px;
+  width: 4.5px;
+  height: 5px;
+  border-radius: 1.5px;
+  background: currentColor;
+  content: "";
+}
+
+.phoneIcon::before {
+  left: -1.5px;
+}
+
+.phoneIcon::after {
+  right: -1.5px;
+}
+
+.shareIcon {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.shareIcon::before {
+  position: absolute;
+  inset: 7px 2px 0;
+  border: 1.5px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 3px;
+  content: "";
+}
+
+.shareIcon::after {
+  position: absolute;
+  top: 1px;
+  left: 6px;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  border-top: 1.5px solid currentColor;
+  border-left: 1.5px solid currentColor;
+  content: "";
+}
+
+.shareIcon span {
+  position: absolute;
+  top: 2px;
+  bottom: 5px;
+  left: 50%;
+  width: 1.5px;
+  transform: translateX(-50%);
+  background: currentColor;
+}
+
+.copiedIcon {
+  width: 8px;
+  height: 14px;
+  margin-top: -3px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  color: var(--accent);
+  transform: rotate(45deg);
+}
+
+.shareStatus:not(:empty) {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  z-index: 1;
+  width: max-content;
+  max-width: min(235px, 60vw);
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--panel-shadow, none);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.shareStatus input {
+  display: block;
+  width: 100%;
+  margin-top: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .iconButton {
+    --action-delay: 0ms;
+    animation: action-appear var(--motion-standard, 220ms) var(--motion-out, ease-out) var(--action-delay) backwards;
+    transition:
+      background-color var(--motion-quick, 130ms) ease-out,
+      border-color var(--motion-quick, 130ms) ease-out,
+      color var(--motion-quick, 130ms) ease-out,
+      transform var(--motion-standard, 220ms) var(--motion-out, ease-out);
+  }
+
+  .iconButton:nth-child(2) { --action-delay: 16ms; }
+  .iconButton:nth-child(3) { --action-delay: 32ms; }
+  .iconButton:nth-child(4) { --action-delay: 48ms; }
+  .iconButton:nth-child(5) { --action-delay: 64ms; }
+  .iconButton:nth-child(6) { --action-delay: 80ms; }
+
+  @media (hover: hover) {
+    .iconButton:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .iconButton:active {
+    transform: scale(0.91);
+    transition-duration: 85ms;
+  }
+
+  .shareStatus:not(:empty) {
+    animation: share-status-appear var(--motion-standard, 220ms) var(--motion-out, ease-out) both;
+  }
+
+  .copiedIcon {
+    animation: copied-appear var(--motion-standard, 220ms) var(--motion-out, ease-out) both;
+  }
+
+  @keyframes action-appear {
+    from {
+      opacity: 0.45;
+      translate: 0 5px;
+    }
+    to {
+      opacity: 1;
+      translate: 0;
+    }
+  }
+
+  @keyframes share-status-appear {
+    from {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes copied-appear {
+    from {
+      opacity: 0.4;
+      transform: rotate(32deg) scale(0.65);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(45deg) scale(1);
+    }
+  }
+}

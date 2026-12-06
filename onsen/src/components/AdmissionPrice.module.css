@@ -1,0 +1,79 @@
+.price {
+  --price-warning-color: #b42318;
+  font-family: var(--font-gothic);
+}
+
+.responsiveRates {
+  position: relative;
+  display: block;
+}
+
+.rateMeasurement {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.rateMeasurement > span {
+  display: inline-block;
+  width: max-content;
+  white-space: nowrap;
+}
+
+.warning {
+  display: inline-grid;
+  width: 1.15em;
+  height: 1.15em;
+  place-items: center;
+  margin-inline-end: 0.3em;
+  border-radius: 50%;
+  background-color: var(--price-warning-color);
+  color: #fff;
+  font-weight: 800;
+  line-height: 1;
+  vertical-align: -0.08em;
+  transform: translateY(-2pt);
+  cursor: help;
+}
+
+.warningMark {
+  font-size: 0.85em;
+}
+
+.confirmationLabel {
+  display: inline-block;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.confirmationText {
+  color: var(--price-warning-color);
+  font-size: 0.9em;
+  font-weight: 700;
+}
+
+.confirmationNote {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 0.85em;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.noteMark {
+  color: var(--price-warning-color);
+  font-weight: 800;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
