@@ -1,3 +1,4 @@
+import type { LatLng } from "../src/types/onsen";
 import type { AnswerExpression, PersonaExpression, PersonaId } from "./personaCatalog";
 
 // AI提案 API（POST /api/suggest）の入出力の形。
@@ -14,6 +15,11 @@ export interface SuggestApiRequest {
    * personas は一覧にある別々の 2 人で、1 人目から話し始める。
    */
   dialogue?: { personas: [PersonaId, PersonaId] };
+  /**
+   * 利用者の今いる場所（省略可）。付けると、各候補までの直線距離を AI に渡し、近さも考えて選ぶ。
+   * 画面側で約 1km の粗さ（小数 2 桁）に丸めて送る。サーバーは座標を AI に送らず、ログにも残さない
+   */
+  location?: LatLng;
 }
 
 /** 対談の 1 行（1 人の 1 回の発言） */

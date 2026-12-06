@@ -137,7 +137,7 @@ AIのハルシネーション（存在しない温泉や誤った営業時間の
 ```
 
 ### 5.2 AI提案インターフェースの分離
-- 画面側は `onsen/src/lib/suggestOnsen.ts` の `suggestOnsen` 関数（対談は `suggestDialogue`）から `/api/suggest` へ `query`・`candidateIds`・`persona`（省略可）・`dialogue`（省略可）のみを送信する。
+- 画面側は `onsen/src/lib/suggestOnsen.ts` の `suggestOnsen` 関数（対談は `suggestDialogue`）から `/api/suggest` へ `query`・`candidateIds`・`persona`（省略可）・`dialogue`（省略可）・`location`（省略可）のみを送信する。
 - サーバー側（`onsen/server/suggestHandler.ts`）は `candidateIds` に対応する施設情報を Supabase DB（未設定・失敗時は静的データ）から直接引き直し、Anthropic Claude API（既定: `claude-haiku-5-5`）の構造化出力で `primaryId`・`matchScore`・`runnerUps`・`reason`・`expression` を返却する。
 - **ペルソナ**（`onsen/server/personaCatalog.ts`）: `sommelier`（温泉ソムリエ・既定）/ `joren`（銭湯の常連おやじ）/ `saunner`（サウナー）/ `guide`（観光案内のお姉さん）/ `toji`（湯治の先生）。口調と、要望に同じくらい合う候補で迷ったときの決め手が変わる。
 - **表情**（`expression`）: 理由文を話すときのキャラの表情を AI が選ぶ（`smile` / `confident` / `caring` / `troubled` / `surprised` / `sorry` / `normal`）。考えている間の `thinking` は画面側で出す。画像は `personaImageUrl(ペルソナ, 表情)`（`onsen/public/personas/`）。
@@ -150,6 +150,12 @@ AIのハルシネーション（存在しない温泉や誤った営業時間の
   - AI は答えの前に考える（thinking）ことがあり、その分も書ける量に数えられるので、対談の `max_tokens` は 8,192（会話そのものは 600〜900 トークンほど）。考える部分を止めると速くなるが、話の筋が崩れたので止めていない。
   - 対談だけ、AI の答えが打ち切られた・形が崩れた・通信やサーバー側（5xx・408・409）の失敗のとき、1 回目が 18 秒以内に失敗していれば 1 回だけやり直す（やり直しに 20 秒以上残すため。30 秒の時間切れのあとはやり直さない）。キーの誤りや使いすぎなどの 4xx と、AI が答えを断ったときはやり直さない。失敗のログには、止まった理由・書いた量・かかった秒数だけを残す（利用者の文章は残さない）。
   - AI が使えないときは簡易版（`source: "local"`）を返し、`dialogue` は付かない。
+- **現在地**: `suggestOnsen` / `suggestDialogue` に省略できる `location: { lat, lng }` を渡すと、近さも考えて選ぶ（`/api/suggest` にも `location` として送る）。位置の取得（`navigator.geolocation` と許可）は画面側で行う。
+  - 画面側・サーバー側の両方で、数字で範囲内かを確かめ、約 1km の粗さ（小数 2 桁）に丸める。おかしな値は断らず、位置なしとして答える。
+  - サーバーは各候補までの直線距離（`distanceKm`、1km 単位で 1km 未満は 1。現在地を丸めているため）だけを AI に渡し、座標は送らない。位置はログに残さない。
+  - 候補は、営業状況の順（営業中が先）を保ったまま、同じ営業状況の中で近い順に並べて渡す。本音に「近く」「近場」「すぐ行ける」などがあれば、10km 以内（少なければ近い順に 8 件）に絞る（指示だけでは AI が距離をほとんど見なかったため）。「近くなくていい」「近くじゃなくて」「近いうちに」のような言い方では絞らない。並べ替えと絞り込みは丸める前の距離で行い、AI には丸めた距離だけを渡す。
+  - AI への指示: 要望に同じくらい合うなら近いほうを選ぶ。要望にはっきり強く合う湯だけは遠くても選んでよい。距離に触れるときは「今いる場所から約 ○km」（移動時間や道順は書かない）。30km 以上なら遠いことにひと言触れる。
+  - AI が使えないときの簡易版も、近い湯を少し上げる（0km で +8 点、32km 以上は 0）。
 - `AiSuggestionResult` の `source` は、AI の答えなら `"ai"`、簡易提案なら `"local"`。
 - `ANTHROPIC_API_KEY` 未設定時や通信失敗時は画面側の簡易スコア提案へ自動でフォールバックする（`source: "local"`、`expression: "normal"`）。
 
