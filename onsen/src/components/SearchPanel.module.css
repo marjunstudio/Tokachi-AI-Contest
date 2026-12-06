@@ -189,6 +189,10 @@
 }
 
 .aiPick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   min-height: 32px;
   padding: 3px 9px;
   color: var(--accent);

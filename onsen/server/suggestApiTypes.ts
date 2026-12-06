@@ -1,4 +1,4 @@
-import type { PersonaId } from "./personaCatalog";
+import type { PersonaExpression, PersonaId } from "./personaCatalog";
 
 // AI提案 API（POST /api/suggest）の入出力の形。
 // 画面側（src/lib/suggestOnsen.ts）とサーバー側の両方がこの形を使う。
@@ -17,6 +17,8 @@ export interface SuggestApiResponse {
   matchScore: number;
   runnerUps: Array<{ id: string; score: number }>;
   reason: string;
+  /** 理由文を話すときの表情（AI が ANSWER_EXPRESSIONS から選ぶ） */
+  expression: PersonaExpression;
 }
 
 /** 1 回あたりの上限（使いすぎ・悪用の対策）。画面側もこれに合わせて送る */

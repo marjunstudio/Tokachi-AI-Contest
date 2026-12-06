@@ -10,7 +10,7 @@ import {
   type SuggestApiRequest,
   type SuggestApiResponse
 } from "../../server/suggestApiTypes";
-import type { PersonaId } from "../../server/personaCatalog";
+import { isAnswerExpression, type PersonaId } from "../../server/personaCatalog";
 
 // Aさん担当: 検索フィルター＆並び替えロジック
 export function filterAndSortOnsen(
@@ -152,7 +152,10 @@ async function requestAiSuggestion(
     reason: data.reason,
     routine: primary.routine,
     afterCombo: primary.afterCombo,
-    queryUsed: text || `絞り込み候補（${candidates.length}件）から自動選定`
+    queryUsed: text || `絞り込み候補（${candidates.length}件）から自動選定`,
+    // 答えでは「考え中」は使わない（考えている間は画面側が出す）。外れたらにっこり
+    expression: isAnswerExpression(data.expression) ? data.expression : "smile",
+    source: "ai"
   };
 }
 
@@ -201,6 +204,10 @@ async function suggestOnsenLocally(params: {
     reason,
     routine: primary.onsen.routine,
     afterCombo: primary.onsen.afterCombo,
-    queryUsed: text || `絞り込み候補（${candidates.length}件）から自動選定`
+    queryUsed: text || `絞り込み候補（${candidates.length}件）から自動選定`,
+    // 簡易版に戻ったことは source で分かるようにし、顔はふつうにする
+    // （sorry は「今は営業時間外」の意味で AI が使うので、ここでは使わない）
+    expression: "normal",
+    source: "local"
   };
 }

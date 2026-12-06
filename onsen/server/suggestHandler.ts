@@ -3,8 +3,16 @@ import type { Onsen } from "../src/types/onsen";
 import type { OnsenSource } from "./onsenSource";
 import { formatAdmission } from "../src/lib/admission.js";
 import { getSpringQuality } from "../src/lib/springQuality.js";
-import { DEFAULT_PERSONA, isPersonaId, type PersonaId } from "./personaCatalog.js";
+import {
+  ANSWER_EXPRESSIONS,
+  DEFAULT_PERSONA,
+  isAnswerExpression,
+  isPersonaId,
+  type PersonaExpression,
+  type PersonaId
+} from "./personaCatalog.js";
 import { PERSONA_PROMPTS } from "./personaPrompts.js";
+import { describeNow, openStatusFor, type OpenStatus } from "./openStatus.js";
 import {
   SUGGEST_LIMITS,
   type SuggestApiRequest,
@@ -21,12 +29,16 @@ export interface SuggestHandlerDeps {
   source: OnsenSource;
   /** 使うモデル。未指定なら Claude Haiku 5.5 */
   model?: string;
+  /** 今の時刻。営業中かどうかの判定に使う。未指定なら本当の今（試験やデモで差し替えられる） */
+  now?: () => Date;
 }
 
 const DEFAULT_MODEL = "claude-haiku-5-5";
 /** AI の返事を待つ上限。画面側の待ち時間（25 秒）より短くする */
 const UPSTREAM_TIMEOUT_MS = 15_000;
 const ID_PATTERN = /^[a-z0-9_-]{1,64}$/;
+/** 理由文として短すぎる答えは捨てる（指示は 120〜200 字） */
+const MIN_REASON_CHARS = 20;
 
 // 全ペルソナ共通の決まり。ペルソナの指示（personaPrompts.ts）の後ろに付ける
 const BASE_RULES = `以下は、どの役柄でも共通の仕事と決まりです。役柄の指示より優先します。
@@ -43,6 +55,16 @@ const BASE_RULES = `以下は、どの役柄でも共通の仕事と決まりで
 - 口調は、上の役柄の指示に従う。役柄の「重視すること」は、要望に同じくらい合う候補の中から選ぶときの決め手にする。要望に合わない施設を、役柄の好みだけで選ばない。
 - 体の不調が治る・効く・良くなるといった効果は書かない（「効く」という言葉も使わない）。
 
+営業時間について:
+- <now> は今の日本時間。各候補の openState と openStatus は、今の時刻でコードが判定した営業状況（事実）。
+  openState: open＝営業中 / closing_soon＝30 分以内に受付が終わる / closed＝営業時間外 / temporary＝休業中 / unknown＝要確認
+- 利用者が行く時間を書いていなければ、今から行く前提で選ぶ。primaryId は、openState が open の施設から選ぶ。
+- closing_soon の施設は、移動と入浴の時間が足りないので、open の施設が 1 つも無いときだけ選ぶ。選ぶ場合は、受付の終わりが近いことを理由文に書く。
+- 営業中の候補が無いときは、次に開くのが早い施設を中心に選び、理由文で、今は営業時間外であることと、openStatus に書かれた次に開く時刻をひと言添える。
+- 利用者が「明日の朝」「週末」など行く時間を書いていれば、openStatus より、その時間に営業しているかを hours から読んで優先する。
+- openState が unknown の施設を選ぶときは、理由文に「お出かけ前に営業時間をご確認ください」と添える。
+- 時刻は openStatus と hours に書かれたものだけを書く。
+
 出力:
 - primaryId: 一番のおすすめの id
 - matchScore: 要望との合い具合（0〜99 の整数）
@@ -50,7 +72,15 @@ const BASE_RULES = `以下は、どの役柄でも共通の仕事と決まりで
 - reason: primaryId の施設をすすめる理由。利用者の要望と施設の特徴がどう合うかを、役柄の口調の日本語 2〜3 文（120〜200 字ほど）で書く。
   - 次点や、ほかの施設には触れない（次点は画面に別に表示される）。
   - toromi などの指標は数字や項目名で書かず、「とろみが強い」のように言葉で表す。
-  - 見出し・箇条書き・記号の装飾は使わない。`;
+  - 見出し・箇条書き・記号の装飾は使わない。
+- expression: 理由文を話すときの役柄の表情。上から順に見て、最初に当てはまるものを 1 つ選ぶ。
+  1. troubled: 温泉と関係ない質問や、要望に合う湯が見つからないとき
+  2. sorry: 今は営業時間外で、すぐには入れない湯をすすめるとき
+  3. caring: 疲れ・痛み・冷えなど、体や気持ちを気づかう本音のとき
+  4. surprised: 意外な要望・珍しい要望のとき
+  5. confident: matchScore が 85 以上で、自信をもってすすめるとき
+  6. smile: ふつうにおすすめするとき
+  7. normal: 上のどれにも当てはまらないとき`;
 
 export async function handleSuggestRequest(
   request: Request,
@@ -88,16 +118,27 @@ export async function handleSuggestRequest(
     return jsonResponse({ error: "bad_request", detail: "no_known_candidates" }, 400);
   }
 
+  const now = deps.now ? deps.now() : new Date();
+  // 営業状況は 1 回だけ計算して、候補の絞り込みと AI への受け渡しの両方で使う
+  const statuses = new Map(candidates.map((o) => [o.id, openStatusFor(o, now)]));
+  const timed = pickCandidatesForTiming(parsed.value.query, candidates, statuses);
+
   try {
     const result = await askClaude(
       parsed.value.query,
       parsed.value.persona,
-      candidates,
+      timed,
+      now,
+      statuses,
       deps
     );
     return jsonResponse(result, 200);
   } catch (error) {
-    logUpstreamError(error);
+    if (error instanceof Error && error.message.startsWith("model_output_")) {
+      console.error(`[suggest] AI の答えが使えない形だった: ${error.message}`);
+    } else {
+      logUpstreamError(error);
+    }
     return jsonResponse({ error: "upstream_failed" }, 502);
   }
 }
@@ -128,6 +169,52 @@ async function readBodyWithLimit(request: Request, limit: number): Promise<strin
 }
 
 type ParsedRequest = SuggestApiRequest & { persona: PersonaId };
+
+// 「明日」「朝」「週末」など、行く時間を書いていそうな言葉。
+// 「2時間」「朝から疲れた」「休みたい」のような、行く時間ではない言い方には反応しないよう絞っている
+const TIME_WORDS =
+  /明日|あした|あす|明朝|朝風呂|朝イチ|朝一|早朝|朝(?:に|の|は|行|入)|午前中|お昼|昼(?:に|間に|行)|午後|夕方|今夜|夜(?:に|中に|遅く|行)|今日の(?:夜|夕方|午後)|週末|土曜|日曜|土日|休日|休みの日|今度|来週|\d{1,2}\s*時(?!間)/;
+
+/** 営業中の施設が無いとき、次に開くのが早い順に AI へ渡す数 */
+const NEXT_OPEN_CANDIDATES = 15;
+
+/**
+ * 泊まりの相談。宿泊者向けの施設も選べるよう、絞り込まずに全部を渡す。
+ * 「旅館の日帰り入浴」「ホテルの大浴場」のような日帰りの相談を泊まりと読まないよう、泊まる意味の言葉だけにしている
+ */
+const STAY_WORDS = /泊|宿泊/;
+
+/**
+ * 行く時間が書かれていなければ「今から日帰りで行く」とみなし、営業中の日帰り入浴の施設を中心に AI に渡す
+ * （AI 任せだと閉店間際を選ぶことがあったため）。判定は日帰り入浴の施設だけで行う
+ * （夜中でも宿泊者向けのホテルは「営業中」になるため、それを数えると日帰りの湯が無いことに気づけない）。
+ * - 営業中の日帰りの湯があれば: 営業中の施設（宿泊者向けも含む）＋営業状況が要確認の日帰りの湯
+ * - 無ければ、まもなく閉まる日帰りの湯＋要確認の日帰りの湯
+ * - それも無ければ、次に開くのが早い順に日帰りの湯を渡す（0 件にはしない。夜中に「要確認」の遠い施設をすすめないよう、要確認は混ぜない）
+ * 行く時間や泊まりが書かれていれば全部を渡し、AI がそれに合わせて選ぶ。
+ */
+function pickCandidatesForTiming(
+  query: string,
+  candidates: Onsen[],
+  statuses: Map<string, OpenStatus>
+): Onsen[] {
+  if (TIME_WORDS.test(query) || STAY_WORDS.test(query)) return candidates;
+  const isDayUse = (o: Onsen) => o.access === "日帰り入浴";
+  const byState = (state: string, dayUseOnly = false) =>
+    candidates.filter((o) => statuses.get(o.id)?.state === state && (!dayUseOnly || isDayUse(o)));
+
+  if (byState("open", true).length > 0) return [...byState("open"), ...byState("unknown", true)];
+  const closingSoon = byState("closing_soon", true);
+  if (closingSoon.length > 0) return [...closingSoon, ...byState("unknown", true)];
+  const nextOpen = byState("closed", true)
+    .filter((o) => statuses.get(o.id)?.opensAt !== undefined)
+    .sort((a, b) => (statuses.get(a.id)?.opensAt ?? 0) - (statuses.get(b.id)?.opensAt ?? 0))
+    .slice(0, NEXT_OPEN_CANDIDATES);
+  if (nextOpen.length > 0) return nextOpen;
+  // 48 時間以内に開く日帰りの湯も無い（休業中ばかりなど）ときは、休業中を除いた全部を渡す
+  const notTemporary = candidates.filter((o) => statuses.get(o.id)?.state !== "temporary");
+  return notTemporary.length > 0 ? notTemporary : candidates;
+}
 
 type ParseResult =
   | { ok: true; value: ParsedRequest }
@@ -206,6 +293,8 @@ async function askClaude(
   query: string,
   persona: PersonaId,
   candidates: Onsen[],
+  now: Date,
+  statuses: Map<string, OpenStatus>,
   deps: SuggestHandlerDeps
 ): Promise<SuggestApiResponse> {
   const client = new Anthropic({
@@ -232,15 +321,26 @@ async function askClaude(
           additionalProperties: false
         }
       },
-      reason: { type: "string" }
+      reason: { type: "string" },
+      expression: { type: "string", enum: [...ANSWER_EXPRESSIONS] }
     },
-    required: ["primaryId", "matchScore", "runnerUps", "reason"],
+    required: ["primaryId", "matchScore", "runnerUps", "reason", "expression"],
     additionalProperties: false
   };
 
+  const stay = STAY_WORDS.test(query);
   const userContent = [
+    stay ? "（泊まりの相談なので、営業状況は渡していない。営業時間には触れない）" : `<now>${describeNow(now)}（日本時間）</now>`,
+    "",
     "<candidates>",
-    JSON.stringify(candidates.map(toCandidateFacts)),
+    JSON.stringify(
+      candidates.map((o) => {
+        // 泊まりの相談では、日帰りの営業状況は関係ないので渡さない（理由文が営業時間の話で混乱したため）
+        if (stay) return toCandidateFacts(o);
+        const status = statuses.get(o.id) ?? openStatusFor(o, now);
+        return { ...toCandidateFacts(o), openState: status.state, openStatus: status.label };
+      })
+    ),
     "</candidates>",
     "",
     "<user_request>",
@@ -286,7 +386,8 @@ function sanitizeModelOutput(raw: unknown, allowedIds: Set<string>): SuggestApiR
   }
 
   const reason = typeof out.reason === "string" ? out.reason.trim() : "";
-  if (!reason) throw new Error("model_output_empty_reason");
+  // 「x」だけのような、理由になっていない答えは使わない（画面側が簡易版に戻る）
+  if (reason.length < MIN_REASON_CHARS) throw new Error("model_output_reason_too_short");
 
   const seen = new Set<string>([primaryId]);
   const runnerUps: SuggestApiResponse["runnerUps"] = [];
@@ -305,8 +406,16 @@ function sanitizeModelOutput(raw: unknown, allowedIds: Set<string>): SuggestApiR
     primaryId,
     matchScore: clampScore(out.matchScore),
     runnerUps,
-    reason: truncateAtSentence(reason, SUGGEST_LIMITS.maxReasonChars)
+    reason: truncateAtSentence(reason, SUGGEST_LIMITS.maxReasonChars),
+    expression: pickExpression(out.expression)
   };
+}
+
+/** 構造化出力で決まった表情しか来ないはずだが、念のため確かめる（外れたら記録して、ふつうの顔） */
+function pickExpression(value: unknown): PersonaExpression {
+  if (isAnswerExpression(value)) return value;
+  console.warn(`[suggest] AI の表情が決まった種類ではなかったので normal にします: ${String(value).slice(0, 30)}`);
+  return "normal";
 }
 
 /** 長すぎる理由文は、上限内の最後の「。」で切る（文の途中で切れないように） */

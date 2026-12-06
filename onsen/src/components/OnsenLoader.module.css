@@ -1,0 +1,111 @@
+.blockWrap {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  color: var(--accent);
+}
+
+.inlineWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  vertical-align: middle;
+}
+
+.iconLg {
+  width: 64px;
+  height: 64px;
+  overflow: visible;
+}
+
+.iconSm {
+  width: 17px;
+  height: 17px;
+  overflow: visible;
+}
+
+.waterFill {
+  fill: var(--accent-bg);
+}
+
+.ripple {
+  stroke: var(--accent-border);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.tub,
+.steam {
+  stroke: currentColor;
+}
+
+.label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .steam {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: onsenSteamRise 1800ms ease-in-out infinite;
+  }
+
+  .steamLeft {
+    animation-delay: 0ms;
+  }
+
+  .steamCenter {
+    animation-delay: -600ms;
+  }
+
+  .steamRight {
+    animation-delay: -1200ms;
+  }
+
+  .ripple {
+    animation: onsenWaterRipple 2400ms ease-out infinite;
+  }
+}
+
+@keyframes onsenSteamRise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px) scaleY(0.92);
+  }
+
+  25% {
+    opacity: 0.95;
+    transform: translate(-1px, 0) scaleY(1);
+  }
+
+  65% {
+    opacity: 0.85;
+    transform: translate(1px, -4px) scaleY(1.04);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(0, -8px) scaleY(0.96);
+  }
+}
+
+@keyframes onsenWaterRipple {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+
+  22% {
+    opacity: 0.65;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}

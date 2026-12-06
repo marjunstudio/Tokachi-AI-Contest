@@ -54,6 +54,10 @@
 }
 
 .submitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   flex: 1;
   border-color: var(--accent);
   background: var(--accent);
@@ -71,7 +75,7 @@
   cursor: wait;
 }
 
-.actions button[aria-busy="true"]::before {
+.voiceBtn[aria-busy="true"]::before {
   display: inline-block;
   width: 7px;
   height: 7px;
@@ -147,7 +151,7 @@
     transform: translateX(3px);
   }
 
-  .actions button[aria-busy="true"]::before {
+  .voiceBtn[aria-busy="true"]::before {
     animation: consultActivity 900ms ease-in-out 5;
   }
 }
