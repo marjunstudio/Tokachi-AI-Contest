@@ -88,7 +88,9 @@ const COMMON_RULES = `以下は、どの役柄でも共通の仕事と決まり�
 
 // 現在地が送られたときだけ付ける決まり
 const LOCATION_RULES = `今いる場所からの近さについて:
-- 各候補の distanceKm は、利用者の今いる場所からの直線距離（km、整数。1 は「1km 以内」の意味。コードが計算した事実）。道のりや移動時間ではない。候補は近い順に並べてある。
+- 各候補の distanceKm は、利用者の今いる場所からの直線距離（km、整数。1 は「1km 以内」の意味。コードが計算した事実）。道のりや移動時間ではない。
+- 候補は営業状況ごとにまとめ、その中で近い順に並べてある。近さは並び順ではなく distanceKm で比べる。
+- distanceKm の無い候補は距離が分からないので、その候補の距離や近さには触れない。
 - 近さは大事な決め手。要望に同じくらい合う候補なら、必ず近いほうを選ぶ（サウナや泉質の評価が同じなら、遠いほうを選ばない）。要望にはっきり強く合う湯だけは、遠くても選んでよい。その場合は、近い湯よりそちらを選んだ理由が分かるように書く。
 - 利用者が「近く」「近場」「すぐ行ける」など近さを求めているときは、近さを強く優先する。
 - 理由文や会話で距離に触れるときは「今いる場所から約 ○km」と、distanceKm の数をそのまま書く。移動時間や道順は書かない。
@@ -182,16 +184,20 @@ export async function handleSuggestRequest(
     // 現在地を約 1km の粗さに丸めているので、距離も 1km 単位にする（1km 未満は 1。「約 0km」と書かれたため）。
     // 座標が壊れた施設は距離なし（並びは同じ営業状況の中で最後）
     const origin = parsed.value.location;
-    const distances = origin
+    // 並べ替えと絞り込みは丸める前の距離で行い、AI には丸めた距離だけを渡す
+    const rawDistances = origin
       ? new Map(
           timed.flatMap((o) => {
             const d = distanceKm(origin, o.coords);
-            return Number.isFinite(d) ? [[o.id, Math.max(1, Math.round(d))] as const] : [];
+            return Number.isFinite(d) ? [[o.id, d] as const] : [];
           })
         )
       : undefined;
-    const ordered = distances
-      ? pickCandidatesForDistance(parsed.value.query, timed, distances, statuses)
+    const distances = rawDistances
+      ? new Map([...rawDistances].map(([id, d]) => [id, Math.max(1, Math.round(d))] as const))
+      : undefined;
+    const ordered = rawDistances
+      ? pickCandidatesForDistance(parsed.value.query, timed, rawDistances, statuses)
       : timed;
     const result = await askClaude(
       parsed.value.query,
@@ -245,7 +251,7 @@ async function readBodyWithLimit(request: Request, limit: number): Promise<strin
  * 近さを求める言葉。これがあれば、候補を近いものに絞る。
  * 「近くなくていい」「近くても遠くても」「近いうちに」のような、近さを求めていない言い方には反応しないようにしている
  */
-const NEAR_WORDS = /近く(?!な|て?も)|近場|近め|近い(?!うち|日)|すぐ行ける|最寄り|近所/;
+const NEAR_WORDS = /近く(?!な|て?も|じゃ|で(?:は|な))|近場|近め|近い(?!うち|日|将来)|すぐ行ける|最寄り|近所/;
 /** 「近く」と言われたときに渡す範囲 */
 const NEAR_RADIUS_KM = 10;
 /** 範囲内が少ないときは、近い順にこの数まで渡す */
@@ -267,10 +273,13 @@ function pickCandidatesForDistance(
 ): Onsen[] {
   const dist = (o: Onsen) => distances.get(o.id) ?? Number.POSITIVE_INFINITY;
   const rank = (o: Onsen) => STATE_ORDER[statuses.get(o.id)?.state ?? "unknown"] ?? 2;
-  const sorted = [...candidates].sort((a, b) => rank(a) - rank(b) || dist(a) - dist(b));
-  if (!NEAR_WORDS.test(query)) return sorted;
-  const within = sorted.filter((o) => dist(o) <= NEAR_RADIUS_KM);
-  return within.length >= NEAR_MIN_CANDIDATES ? within : sorted.slice(0, NEAR_MIN_CANDIDATES);
+  const byStateThenDistance = (a: Onsen, b: Onsen) => rank(a) - rank(b) || dist(a) - dist(b);
+  if (!NEAR_WORDS.test(query)) return [...candidates].sort(byStateThenDistance);
+  // 「近く」のときは、営業状況にかかわらず近いものを選んでから、営業状況の順に並べ直す
+  const nearest = [...candidates].sort((a, b) => dist(a) - dist(b));
+  const within = nearest.filter((o) => dist(o) <= NEAR_RADIUS_KM);
+  const picked = within.length >= NEAR_MIN_CANDIDATES ? within : nearest.slice(0, NEAR_MIN_CANDIDATES);
+  return picked.sort(byStateThenDistance);
 }
 
 type PersonaPair = [PersonaId, PersonaId];
