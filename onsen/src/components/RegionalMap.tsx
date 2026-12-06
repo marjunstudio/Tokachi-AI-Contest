@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { TOKACHI_BORDER_SOURCE, TOKACHI_BOUNDS } from "../data/tokachiBorder";
 import { clusterFacilities, clusterLabel, clusterZoom } from "../lib/mapClusters";
-import { constrainToTokachi, facilityDetailZoom, hokkaidoOverviewZoom, MAX_MAP_ZOOM, OBIHIRO_INITIAL_VIEW, project, PROJECTED_OVERVIEW_CENTER, PROJECTED_TOKACHI_BORDER, TILE_SIZE, type Point } from "../lib/mapViewport";
-import type { Onsen } from "../types/onsen";
+import { constrainToTokachi, CURRENT_LOCATION_ZOOM, facilityDetailZoom, hokkaidoOverviewZoom, MAX_MAP_ZOOM, OBIHIRO_INITIAL_VIEW, project, PROJECTED_OVERVIEW_CENTER, PROJECTED_TOKACHI_BORDER, TILE_SIZE, type Point } from "../lib/mapViewport";
+import type { LatLng, Onsen } from "../types/onsen";
 import styles from "./TokachiMap.module.css";
 
 const WHEEL_PIXELS_PER_ZOOM_LEVEL = 60;
@@ -101,10 +101,11 @@ interface RegionalMapProps {
   runnerUpIds: string[];
   onSelectOnsen: (id: string) => void;
   onMapExplore?: () => void;
+  currentLocation?: LatLng;
   immersive: boolean;
 }
 
-export function RegionalMap({ facilities, unfiltered, selected, runnerUpIds, onSelectOnsen, onMapExplore, immersive }: RegionalMapProps) {
+export function RegionalMap({ facilities, unfiltered, selected, runnerUpIds, onSelectOnsen, onMapExplore, currentLocation, immersive }: RegionalMapProps) {
   const element = useRef<HTMLDivElement>(null);
   const camera = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, Point>());
@@ -113,6 +114,7 @@ export function RegionalMap({ facilities, unfiltered, selected, runnerUpIds, onS
   const cameraFrame = useRef<number>();
   const cameraSettleTimer = useRef<number>();
   const focusedId = useRef<string>();
+  const focusedLocation = useRef<LatLng>();
   const [pinchStartZoom, setPinchStartZoom] = useState<number>();
   const [size, setSize] = useState<MapSize>({
     width: 600, height: 380, focus: { x: 300, y: 190 }, fitWidth: 600, fitHeight: 380
@@ -162,6 +164,7 @@ export function RegionalMap({ facilities, unfiltered, selected, runnerUpIds, onS
   const worldSize = TILE_SIZE * 2 ** zoom;
   const left = center.x * worldSize - focus.x;
   const top = center.y * worldSize - focus.y;
+  const locationPoint = currentLocation && project(currentLocation);
   const border = PROJECTED_TOKACHI_BORDER.map(({ x, y }) => `${x * worldSize - left}px ${y * worldSize - top}px`);
   const outline = border.join(",");
   const outside = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${outline}, ${border[0]})`;
@@ -379,6 +382,12 @@ export function RegionalMap({ facilities, unfiltered, selected, runnerUpIds, onS
     return stopCameraMotion;
   }, [fitWidth, moveCamera, selected, stopCameraMotion]);
 
+  useEffect(() => {
+    if (focusedLocation.current === currentLocation) return;
+    focusedLocation.current = currentLocation;
+    if (currentLocation) moveCamera({ center: project(currentLocation), zoom: CURRENT_LOCATION_ZOOM });
+  }, [currentLocation, moveCamera]);
+
   function startDrag(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0 || pointers.current.size >= 2) return;
     const target = event.target as Element;
@@ -571,6 +580,14 @@ export function RegionalMap({ facilities, unfiltered, selected, runnerUpIds, onS
         );
       })}
 
+      {locationPoint && (
+        <span
+          role="img"
+          aria-label="現在地"
+          className={`${styles.currentLocationDot} ${styles.regionalLocationDot}`}
+          style={{ left: locationPoint.x * worldSize - left, top: locationPoint.y * worldSize - top }}
+        />
+      )}
       {facilities.length === 0 && <p className={styles.empty}>条件に合う温泉がありません</p>}
       <div className={styles.attribution}>
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
