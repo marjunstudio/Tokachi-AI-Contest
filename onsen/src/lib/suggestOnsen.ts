@@ -2,9 +2,11 @@ import { isBudgetAdmission } from "./admission";
 import { getSpringQuality, normalizeOnsenSearch } from "./springQuality";
 import type {
   AiSuggestionResult,
+  LatLng,
   Onsen,
   SearchFilterState
 } from "../types/onsen";
+import { distanceKm, normalizeLocation } from "./distance";
 import {
   SUGGEST_LIMITS,
   type DialogueLine,
@@ -103,9 +105,20 @@ export async function suggestOnsen(params: {
   candidates: Onsen[];
   /** AI のペルソナ。省略時は標準の「温泉ソムリエ」。一覧は server/personaCatalog.ts の PERSONAS */
   persona?: PersonaId;
+  /**
+   * 利用者の今いる場所（省略可）。付けると近さも考えて選ぶ。位置の取得（navigator.geolocation と許可）は画面側で行う。
+   * 送る前に約 1km の粗さに丸める。AI には座標ではなく各候補までの距離だけが渡る
+   */
+  location?: LatLng;
 }): Promise<AiSuggestionResult> {
   try {
-    return await requestAiSuggestion(params.query, params.candidates, params.persona);
+    return await requestAiSuggestion(
+      params.query,
+      params.candidates,
+      params.persona,
+      undefined,
+      params.location
+    );
   } catch (error) {
     console.warn("[suggestOnsen] AI提案に失敗したため、簡易版で選びます", error);
     return suggestOnsenLocally(params);
@@ -123,6 +136,8 @@ export async function suggestDialogue(params: {
   query: string;
   candidates: Onsen[];
   personas: [PersonaId, PersonaId];
+  /** 利用者の今いる場所（省略可）。suggestOnsen と同じ */
+  location?: LatLng;
 }): Promise<AiDialogueResult> {
   const [first, second] = params.personas ?? [];
   if (!isPersonaId(first) || !isPersonaId(second) || first === second) {
@@ -130,11 +145,18 @@ export async function suggestDialogue(params: {
     return suggestOnsen({
       query: params.query,
       candidates: params.candidates,
-      persona: isPersonaId(first) ? first : undefined
+      persona: isPersonaId(first) ? first : undefined,
+      location: params.location
     });
   }
   try {
-    return await requestAiSuggestion(params.query, params.candidates, first, [first, second]);
+    return await requestAiSuggestion(
+      params.query,
+      params.candidates,
+      first,
+      [first, second],
+      params.location
+    );
   } catch (error) {
     console.warn("[suggestDialogue] AI の対談に失敗したため、簡易版で選びます", error);
     return suggestOnsenLocally(params);
@@ -145,8 +167,10 @@ async function requestAiSuggestion(
   query: string,
   candidates: Onsen[],
   persona: PersonaId | undefined,
-  dialoguePersonas?: [PersonaId, PersonaId]
+  dialoguePersonas?: [PersonaId, PersonaId],
+  location?: LatLng
 ): Promise<AiDialogueResult> {
+  const origin = normalizeLocation(location);
   const text = query.trim();
   const byId = new Map(candidates.map((o) => [o.id, o]));
   if (byId.size > SUGGEST_LIMITS.maxCandidates) {
@@ -159,7 +183,8 @@ async function requestAiSuggestion(
       ? { dialogue: { personas: dialoguePersonas } }
       : persona
         ? { persona }
-        : {})
+        : {}),
+    ...(origin ? { location: origin } : {})
   };
 
   const controller = new AbortController();
@@ -249,8 +274,10 @@ function readDialogue(
 async function suggestOnsenLocally(params: {
   query: string;
   candidates: Onsen[];
+  location?: LatLng;
 }): Promise<AiSuggestionResult> {
   const { query, candidates } = params;
+  const origin = normalizeLocation(params.location);
   const text = query.trim();
 
   // デモ用の軽い待機演出（API呼び出し風）
@@ -265,6 +292,8 @@ async function suggestOnsenLocally(params: {
       score += 18;
     }
     score += (o.meters?.mania ?? 0) * 1.4 + (o.meters?.toromi ?? 0) * 1.1;
+    // 現在地があれば、近い湯を少し上げる（0km で +8、32km 以上は 0）
+    if (origin) score += Math.max(0, 8 - distanceKm(origin, o.coords) / 4);
 
     return { onsen: o, score: Math.min(99, Math.round(score)) };
   });

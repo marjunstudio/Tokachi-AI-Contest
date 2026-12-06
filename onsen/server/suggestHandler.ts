@@ -1,8 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
-import type { Onsen } from "../src/types/onsen";
+import type { LatLng, Onsen } from "../src/types/onsen";
 import type { OnsenSource } from "./onsenSource";
 import { formatAdmission } from "../src/lib/admission.js";
 import { getSpringQuality } from "../src/lib/springQuality.js";
+import { distanceKm, normalizeLocation } from "../src/lib/distance.js";
 import {
   ANSWER_EXPRESSIONS,
   DEFAULT_PERSONA,
@@ -84,6 +85,14 @@ const COMMON_RULES = `以下は、どの役柄でも共通の仕事と決まり�
 - 利用者が「明日の朝」「週末」など行く時間を書いていれば、openStatus より、その時間に営業しているかを hours から読んで優先する。
 - openState が unknown の施設を選ぶときは、理由文に「お出かけ前に営業時間をご確認ください」と添える。
 - 時刻は openStatus と hours に書かれたものだけを書く。`;
+
+// 現在地が送られたときだけ付ける決まり
+const LOCATION_RULES = `今いる場所からの近さについて:
+- 各候補の distanceKm は、利用者の今いる場所からの直線距離（km。コードが計算した事実）。道のりや移動時間ではない。候補は近い順に並べてある。
+- 近さは大事な決め手。要望に同じくらい合う候補なら、必ず近いほうを選ぶ（サウナや泉質の評価が同じなら、遠いほうを選ばない）。要望にはっきり強く合う湯だけは、遠くても選んでよい。その場合は、近い湯よりそちらを選んだ理由が分かるように書く。
+- 利用者が「近く」「近場」「すぐ行ける」など近さを求めているときは、近さを強く優先する。
+- 理由文や会話で距離に触れるときは「今いる場所から約 ○km」と、distanceKm を整数に丸めて書く（1 未満なら「1km もない」）。移動時間や道順は書かない。
+- 30km 以上離れた湯を選ぶときは、少し遠いことにひと言触れる。`;
 
 // 表情の選び方（1 人の答えと、対談の各行で共通）
 const EXPRESSION_RULES = `  1. troubled: 温泉と関係ない質問や、要望に合う湯が見つからないとき
@@ -169,12 +178,19 @@ export async function handleSuggestRequest(
 
   const startedAt = Date.now();
   try {
+    // 現在地は AI に送らず、各候補までの距離（0.1km 単位）だけを渡す
+    const origin = parsed.value.location;
+    const distances = origin
+      ? new Map(timed.map((o) => [o.id, Math.round(distanceKm(origin, o.coords) * 10) / 10]))
+      : undefined;
+    const ordered = distances ? pickCandidatesForDistance(parsed.value.query, timed, distances) : timed;
     const result = await askClaude(
       parsed.value.query,
       parsed.value.dialoguePersonas ?? parsed.value.persona,
-      timed,
+      ordered,
       now,
       statuses,
+      distances,
       deps
     );
     return jsonResponse(result, 200);
@@ -216,10 +232,36 @@ async function readBodyWithLimit(request: Request, limit: number): Promise<strin
   return new TextDecoder().decode(merged);
 }
 
+/** 近さを求める言葉。これがあれば、候補を近いものに絞る */
+const NEAR_WORDS = /近く|近場|近い|近め|すぐ行ける|すぐ近く|最寄り|歩いて|近所/;
+/** 「近く」と言われたときに渡す範囲 */
+const NEAR_RADIUS_KM = 10;
+/** 範囲内が少ないときは、近い順にこの数まで渡す */
+const NEAR_MIN_CANDIDATES = 8;
+
+/**
+ * 現在地があるときの候補の渡し方（AI に指示するだけでは距離をほとんど見なかったため、コードで手当てする）。
+ * - 近い順に並べる（AI は先に書かれた候補を重く見やすい）
+ * - 本音に「近く」などがあれば、10km 以内（少なければ近い順に 8 件）に絞る
+ */
+function pickCandidatesForDistance(
+  query: string,
+  candidates: Onsen[],
+  distances: Map<string, number>
+): Onsen[] {
+  const dist = (o: Onsen) => distances.get(o.id) ?? Number.POSITIVE_INFINITY;
+  const sorted = [...candidates].sort((a, b) => dist(a) - dist(b));
+  if (!NEAR_WORDS.test(query)) return sorted;
+  const within = sorted.filter((o) => dist(o) <= NEAR_RADIUS_KM);
+  return within.length >= NEAR_MIN_CANDIDATES ? within : sorted.slice(0, NEAR_MIN_CANDIDATES);
+}
+
 type PersonaPair = [PersonaId, PersonaId];
 
-type ParsedRequest = Omit<SuggestApiRequest, "dialogue"> & {
+type ParsedRequest = Omit<SuggestApiRequest, "dialogue" | "location"> & {
   persona: PersonaId;
+  /** 確かめて約 1km の粗さに丸めた現在地（無い・おかしな値なら undefined） */
+  location?: LatLng;
   /** 対談を頼まれたときだけ入る（確かめ済みの別々の 2 人） */
   dialoguePersonas?: PersonaPair;
 };
@@ -284,7 +326,7 @@ function parseRequestBody(rawBody: string): ParseResult {
   if (typeof body !== "object" || body === null) {
     return { ok: false, error: "invalid_body" };
   }
-  const { query, candidateIds, persona, dialogue } = body as Record<string, unknown>;
+  const { query, candidateIds, persona, dialogue, location } = body as Record<string, unknown>;
 
   if (typeof query !== "string") return { ok: false, error: "query_must_be_string" };
   const trimmedQuery = query.trim();
@@ -323,6 +365,8 @@ function parseRequestBody(rawBody: string): ParseResult {
     dialoguePersonas = [personas[0], personas[1]];
   }
 
+  const origin = normalizeLocation(location);
+
   return {
     ok: true,
     value: {
@@ -330,7 +374,9 @@ function parseRequestBody(rawBody: string): ParseResult {
       candidateIds: [...new Set(candidateIds)],
       // 知らないペルソナは断らず、標準のソムリエとして答える（画面とサーバーの版がずれても AI が止まらないように）
       persona: isPersonaId(persona) ? persona : DEFAULT_PERSONA,
-      ...(dialoguePersonas ? { dialoguePersonas } : {})
+      ...(dialoguePersonas ? { dialoguePersonas } : {}),
+      // 現在地がおかしな値でも断らず、位置なしとして答える（画面側の取得の失敗で AI が止まらないように）
+      ...(origin ? { location: origin } : {})
     }
   };
 }
@@ -371,6 +417,7 @@ async function askClaude(
   candidates: Onsen[],
   now: Date,
   statuses: Map<string, OpenStatus>,
+  distances: Map<string, number> | undefined,
   deps: SuggestHandlerDeps
 ): Promise<SuggestApiResponse> {
   const pair = Array.isArray(speakers) ? speakers : null;
@@ -440,10 +487,15 @@ async function askClaude(
     "<candidates>",
     JSON.stringify(
       candidates.map((o) => {
+        const distance = distances?.get(o.id);
+        const facts = {
+          ...toCandidateFacts(o),
+          ...(distance !== undefined ? { distanceKm: distance } : {})
+        };
         // 泊まりの相談では、日帰りの営業状況は関係ないので渡さない（理由文が営業時間の話で混乱したため）
-        if (stay) return toCandidateFacts(o);
+        if (stay) return facts;
         const status = statuses.get(o.id) ?? openStatusFor(o, now);
-        return { ...toCandidateFacts(o), openState: status.state, openStatus: status.label };
+        return { ...facts, openState: status.state, openStatus: status.label };
       })
     ),
     "</candidates>",
@@ -457,7 +509,10 @@ async function askClaude(
   const params = {
     model: deps.model || DEFAULT_MODEL,
     max_tokens: pair ? DIALOGUE_MAX_TOKENS : MAX_TOKENS,
-    system: pair ? dialogueSystemPrompt(pair) : `${PERSONA_PROMPTS[speakers as PersonaId]}\n\n${COMMON_RULES}\n\n${SINGLE_OUTPUT}`,
+    system: [
+      pair ? dialogueSystemPrompt(pair) : `${PERSONA_PROMPTS[speakers as PersonaId]}\n\n${COMMON_RULES}\n\n${SINGLE_OUTPUT}`,
+      ...(distances ? [LOCATION_RULES] : [])
+    ].join("\n\n"),
     output_config: {
       effort: "low" as const,
       format: { type: "json_schema" as const, schema }
