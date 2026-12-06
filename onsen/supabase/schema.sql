@@ -49,6 +49,8 @@ CREATE TABLE onsens (
   is_morning boolean NOT NULL DEFAULT false,
   is_late_night boolean NOT NULL DEFAULT false,
   is_family_bath boolean NOT NULL DEFAULT false,
+  -- 泊まれる施設か（日帰り入浴もできるホテルを含む。AI 提案の泊まりの相談で使う）
+  is_lodging boolean NOT NULL DEFAULT false,
 
   -- 配列カラム
   tags text[] NOT NULL DEFAULT '{}',

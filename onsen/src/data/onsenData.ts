@@ -3,7 +3,7 @@ import type { Onsen } from "../types/onsen";
 
 // Aさん担当: 十勝モール温泉マスターデータ
 // 実在施設を構造化データとして保持し、検索フィルターとAI提案（Grounding）の両方に利用する
-export const TOKACHI_ONSEN_DATA: Onsen[] = [
+const BASE_ONSEN_DATA: Onsen[] = [
   {
     id: "asahiyu",
     name: "アサヒ湯",
@@ -346,3 +346,51 @@ export const TOKACHI_ONSEN_DATA: Onsen[] = [
   },
   ...DIRECTORY_ONSEN
 ];
+
+// 泊まれる施設（Supabase の is_lodging と同じ。access が「日帰り入浴」でも泊まれるホテルを含む）。
+// DB が使えないときの予備のデータでも、AI 提案の泊まりの相談で使えるようにする
+const LODGING_IDS = new Set([
+  "boston",
+  "cabin",
+  "daiheigen",
+  "denen",
+  "dormy-obihiro",
+  "fuji-tokachigawa",
+  "fukui",
+  "fusui",
+  "gardens",
+  "hokkaidohotel",
+  "hounomai",
+  "kangetsuen",
+  "kanno",
+  "kokoro-no-sato",
+  "kuttari",
+  "marumigaoka",
+  "meto",
+  "midorigaoka",
+  "morinofukurou",
+  "naumann",
+  "nukabira-hotel",
+  "nukabira-nakamuraya",
+  "nukabira-youth",
+  "nukabira-yumotokan",
+  "nukabirakan",
+  "obihiro-resort",
+  "routeinn-obihiro",
+  "sankoso",
+  "sanyuan",
+  "sasai",
+  "seijyakubow",
+  "shihoro-ryokufu",
+  "superhotel-obihiro",
+  "tetora-tokachigawa",
+  "tokachigawa-first",
+  "tomuraushi",
+  "wabi",
+  "yuyukan"
+]);
+
+export const TOKACHI_ONSEN_DATA: Onsen[] = BASE_ONSEN_DATA.map((o) => ({
+  ...o,
+  flags: { ...o.flags, lodging: LODGING_IDS.has(o.id) }
+}));

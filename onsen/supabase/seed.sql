@@ -1772,3 +1772,7 @@ INSERT INTO onsens (
   62
 )
 ON CONFLICT (slug) DO NOTHING;
+
+-- 泊まれる施設（2026-12-06 に本番の DB へ入れた値と同じ。access が「日帰り入浴」でも泊まれるホテルを含む）
+ALTER TABLE onsens ADD COLUMN IF NOT EXISTS is_lodging boolean NOT NULL DEFAULT false;
+UPDATE onsens SET is_lodging = true WHERE slug IN ('boston', 'cabin', 'daiheigen', 'denen', 'dormy-obihiro', 'fuji-tokachigawa', 'fukui', 'fusui', 'gardens', 'hokkaidohotel', 'hounomai', 'kangetsuen', 'kanno', 'kokoro-no-sato', 'kuttari', 'marumigaoka', 'meto', 'midorigaoka', 'morinofukurou', 'naumann', 'nukabira-hotel', 'nukabira-nakamuraya', 'nukabira-youth', 'nukabira-yumotokan', 'nukabirakan', 'obihiro-resort', 'routeinn-obihiro', 'sankoso', 'sanyuan', 'sasai', 'seijyakubow', 'shihoro-ryokufu', 'superhotel-obihiro', 'tetora-tokachigawa', 'tokachigawa-first', 'tomuraushi', 'wabi', 'yuyukan');

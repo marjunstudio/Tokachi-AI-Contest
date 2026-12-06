@@ -50,6 +50,8 @@ export interface OnsenFlags {
   morning: boolean;
   lateNight: boolean;
   familyBath: boolean;
+  /** 泊まれる施設か（日帰り入浴もできるホテルを含む）。データに無いときは省略 */
+  lodging?: boolean;
 }
 
 export interface Onsen {

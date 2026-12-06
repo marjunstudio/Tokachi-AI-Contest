@@ -30,6 +30,7 @@ export interface OnsenRow {
   is_morning: boolean;
   is_late_night: boolean;
   is_family_bath: boolean;
+  is_lodging: boolean | null;
   tags: string[] | null;
   keywords: string[] | null;
   routine: string[] | null;
@@ -58,6 +59,7 @@ export const ONSEN_SELECT_COLUMNS = [
   "is_morning",
   "is_late_night",
   "is_family_bath",
+  "is_lodging",
   "tags",
   "keywords",
   "routine",
@@ -112,7 +114,8 @@ export function mapRowToOnsen(row: OnsenRow): Onsen {
     flags: {
       morning: row.is_morning,
       lateNight: row.is_late_night,
-      familyBath: row.is_family_bath
+      familyBath: row.is_family_bath,
+      ...(typeof row.is_lodging === "boolean" ? { lodging: row.is_lodging } : {})
     },
     tags: row.tags ?? [],
     keywords: row.keywords ?? [],
