@@ -430,14 +430,6 @@
   cursor: pointer;
 }
 
-.composer .voiceButton {
-  display: grid;
-  place-items: center;
-  border-color: transparent;
-  background: transparent;
-  color: var(--text-muted);
-}
-
 .composer button:disabled,
 .suggestions button:disabled {
   border-color: var(--border);

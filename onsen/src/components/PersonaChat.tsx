@@ -11,7 +11,6 @@ import { SUGGEST_LIMITS } from "../../server/suggestApiTypes";
 import type { AiDialogueResult } from "../lib/suggestOnsen";
 import type { AiSuggestionResult, Onsen } from "../types/onsen";
 import { AdmissionPrice } from "./AdmissionPrice";
-import { ChatVoiceInput } from "./ChatVoiceInput";
 import { OnsenLoader } from "./OnsenLoader";
 import styles from "./PersonaChat.module.css";
 
@@ -460,9 +459,6 @@ export function PersonaChat({ onsenList, onAsk, onShowOnsen, isSuggesting, visib
           aria-label="ペルソナへのメッセージ"
           placeholder={dialogueMode ? "2人に聞きたいことを入力" : copy.placeholder}
         />
-        {visible && (
-          <ChatVoiceInput disabled={isBusy} onResult={(text) => setDraft(text.slice(0, SUGGEST_LIMITS.maxQueryChars))} />
-        )}
         <button type="submit" aria-label="送信" disabled={!draft.trim() || !canSend}>
           <span aria-hidden="true">↑</span>
         </button>
