@@ -7,6 +7,7 @@ import type {
   SearchFilterState
 } from "../types/onsen";
 import { distanceKm, normalizeLocation } from "./distance";
+import { isStayRequest } from "./stayRequest";
 import {
   SUGGEST_LIMITS,
   type DialogueLine,
@@ -278,6 +279,8 @@ async function suggestOnsenLocally(params: {
 }): Promise<AiSuggestionResult> {
   const { query, candidates } = params;
   const origin = normalizeLocation(params.location);
+  // 泊まりの相談なら、泊まれる施設を大きく上げる（AI が使えないときも、日帰りの湯を 1 位にしないように）
+  const stay = isStayRequest(query);
   const text = query.trim();
 
   // デモ用の軽い待機演出（API呼び出し風）
@@ -293,6 +296,7 @@ async function suggestOnsenLocally(params: {
     }
     score += (o.meters?.mania ?? 0) * 1.4 + (o.meters?.toromi ?? 0) * 1.1;
     // 現在地があれば、近い湯を少し上げる（0km で +8、32km 以上は 0）
+    if (stay && (o.flags.lodging || o.access === "宿泊者向け")) score += 30;
     if (origin) {
       const d = distanceKm(origin, o.coords);
       if (Number.isFinite(d)) score += Math.max(0, 8 - d / 4); // 座標が壊れた施設は足さない
