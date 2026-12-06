@@ -95,8 +95,8 @@ const REASON_HIGHLIGHTS: Record<string, string> = {
 const SUGGEST_API_URL: string =
   (import.meta.env.VITE_SUGGEST_API_URL as string | undefined) || "/api/suggest";
 const SUGGEST_TIMEOUT_MS = 25_000;
-/** 対談は書く量が多いので長めに待つ（サーバー側の対談の待ち時間 30 秒より長くする） */
-const DIALOGUE_TIMEOUT_MS = 40_000;
+/** 対談は書く量が多いので長めに待つ（サーバー側の対談の待ち時間 合計 38 秒より長くする） */
+const DIALOGUE_TIMEOUT_MS = 45_000;
 
 export async function suggestOnsen(params: {
   query: string;

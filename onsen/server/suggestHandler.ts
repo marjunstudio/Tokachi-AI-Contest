@@ -39,10 +39,13 @@ const DEFAULT_MODEL = "claude-haiku-5-5";
 const UPSTREAM_TIMEOUT_MS = 15_000;
 /** 対談は書く量が多いので長めに待つ（1 回あたり） */
 const DIALOGUE_UPSTREAM_TIMEOUT_MS = 30_000;
-/** 対談で、やり直しも含めて AI を待つ合計の上限。画面側の対談の待ち時間（40 秒）より短くする */
-const DIALOGUE_TOTAL_BUDGET_MS = 34_000;
-/** 残りがこれより短ければ、やり直さない（ふつうの対談は 5〜16 秒かかる） */
-const DIALOGUE_MIN_RETRY_MS = 15_000;
+/** 対談で、やり直しも含めて AI を待つ合計の上限。画面側の対談の待ち時間（45 秒）より短くする */
+const DIALOGUE_TOTAL_BUDGET_MS = 38_000;
+/**
+ * やり直しに最低これだけ残っていなければ、やり直さない（ふつうの対談は 5〜21 秒かかる）。
+ * つまり、1 回目が 18 秒以内に失敗したときだけやり直す（30 秒の時間切れのあとは、やり直さない）
+ */
+const DIALOGUE_MIN_RETRY_MS = 20_000;
 /**
  * 書ける量の上限。AI は答えの前に考える（thinking）ことがあり、その分も上限に数えられる。
  * 対談は会話とまとめだけで 600〜900 トークンほどだが、考える分を足すと 2,000〜4,000 を超えて打ち切られることがあったので、多めにする。
@@ -176,11 +179,12 @@ export async function handleSuggestRequest(
     );
     return jsonResponse(result, 200);
   } catch (error) {
+    // やり直したときは 2 回分の合計（1 回目の原因と秒数は、やり直しのときのログに出る）
     const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
     if (error instanceof Error && error.message.startsWith("model_output_")) {
-      console.error(`[suggest] AI の答えが使えない形だった（${seconds} 秒）: ${error.message}`);
+      console.error(`[suggest] AI の答えが使えない形だった（合計 ${seconds} 秒）: ${error.message}`);
     } else {
-      console.error(`[suggest] AI 提案に失敗（${seconds} 秒）`);
+      console.error(`[suggest] AI 提案に失敗（合計 ${seconds} 秒）`);
       logUpstreamError(error);
     }
     return jsonResponse({ error: "upstream_failed" }, 502);
@@ -498,7 +502,12 @@ async function askClaude(
   } catch (error) {
     const elapsed = Date.now() - startedAt;
     const remaining = DIALOGUE_TOTAL_BUDGET_MS - elapsed;
-    if (!isRetryable(error) || remaining < DIALOGUE_MIN_RETRY_MS) throw error;
+    if (!isRetryable(error) || remaining < DIALOGUE_MIN_RETRY_MS) {
+      if (isRetryable(error)) {
+        console.warn(`[suggest] 対談の 1 回目が ${(elapsed / 1000).toFixed(1)} 秒で失敗。残り時間が足りないので、やり直さない`);
+      }
+      throw error;
+    }
     console.warn(
       `[suggest] 対談の 1 回目が失敗（${describeError(error)}、${(elapsed / 1000).toFixed(1)} 秒）。もう 1 回だけ試します`
     );
@@ -506,12 +515,17 @@ async function askClaude(
   }
 }
 
-/** やり直して通る見込みのある失敗か。キーの間違いや使いすぎ（4xx）は、やり直しても同じなのでやり直さない */
+/**
+ * やり直して通る見込みのある失敗か。
+ * - やり直す: 時間切れ・通信の失敗・サーバー側の失敗（5xx・408・409）・AI の答えの打ち切りや形の崩れ
+ * - やり直さない: キーの間違いや使いすぎなどの 4xx、AI が答えを断ったとき（refusal。やり直しても同じ）
+ */
 function isRetryable(error: unknown): boolean {
   if (error instanceof Anthropic.APIError && typeof error.status === "number") {
-    return error.status >= 500;
+    return error.status >= 500 || error.status === 408 || error.status === 409;
   }
-  return true; // 時間切れ・通信の失敗・AI の答えの形の崩れ
+  if (error instanceof Error && error.message.startsWith("model_output_stopped:refusal")) return false;
+  return true;
 }
 
 /** ログ用の短い説明（キーや利用者の文章を含めない） */
