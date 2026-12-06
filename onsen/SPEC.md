@@ -137,11 +137,17 @@ AIのハルシネーション（存在しない温泉や誤った営業時間の
 ```
 
 ### 5.2 AI提案インターフェースの分離
-- 画面側は `onsen/src/lib/suggestOnsen.ts` の `suggestOnsen` 関数から `/api/suggest` へ `query`・`candidateIds`・`persona`（省略可）のみを送信する。
+- 画面側は `onsen/src/lib/suggestOnsen.ts` の `suggestOnsen` 関数（対談は `suggestDialogue`）から `/api/suggest` へ `query`・`candidateIds`・`persona`（省略可）・`dialogue`（省略可）のみを送信する。
 - サーバー側（`onsen/server/suggestHandler.ts`）は `candidateIds` に対応する施設情報を Supabase DB（未設定・失敗時は静的データ）から直接引き直し、Anthropic Claude API（既定: `claude-haiku-5-5`）の構造化出力で `primaryId`・`matchScore`・`runnerUps`・`reason`・`expression` を返却する。
 - **ペルソナ**（`onsen/server/personaCatalog.ts`）: `sommelier`（温泉ソムリエ・既定）/ `joren`（銭湯の常連おやじ）/ `saunner`（サウナー）/ `guide`（観光案内のお姉さん）/ `toji`（湯治の先生）。口調と、要望に同じくらい合う候補で迷ったときの決め手が変わる。
 - **表情**（`expression`）: 理由文を話すときのキャラの表情を AI が選ぶ（`smile` / `confident` / `caring` / `troubled` / `surprised` / `sorry` / `normal`）。考えている間の `thinking` は画面側で出す。画像は `personaImageUrl(ペルソナ, 表情)`（`onsen/public/personas/`）。
 - **営業時間**: 営業判定は画面と同じ `getOnsenOperatingStatus` を使う。行く時間の言葉（明日・朝風呂・今夜など）が無ければ「今から日帰りで行く」とみなし、営業中の日帰り入浴の施設を中心に候補を渡す。どこも営業時間外なら、次に開くのが早い湯を「次は○時から」と添えて提案する（0件にはしない）。泊まりの相談では日帰りの営業状況は使わない。
+- **ペルソナ 2 人の対談**: 画面側は `suggestDialogue({ query, candidates, personas: [1人目, 2人目] })` を呼ぶ（`suggestOnsen` はそのまま使える）。`/api/suggest` には省略できる `dialogue: { personas: [a, b] }` を足して送る（`persona` は使わない）。
+  - 2 人は一覧にある別々の ID で、1 人目から話し始める。2 人が 2〜3 言ずつ交互に話し、最後に 2 人で `primaryId` の 1 湯に決める（合意で終わる）。
+  - 返り値は `AiDialogueResult`（`AiSuggestionResult` に `dialogue?: DialogueLine[]` を足した形。型は `suggestOnsen.ts` から使う。共通の型 `types/onsen.ts` は変えていない）。`DialogueLine` は `{ persona, text, expression }` で 4〜6 行。`reason` は 2 人の結論のまとめ（中立のです・ます調）、`expression` はまとめの表情。
+  - サーバーは、話し手が選んだ 2 人だけか（構造化出力の enum ＋コード）、1 人 2 回以上・全体 4〜6 行かを確かめ、外れたら失敗として扱う。2 人の指定が正しくなければ 400（画面側は送る前に確かめ、1 人目のふつうの提案に切り替える）。
+  - 書く量が多いので、待ち時間は対談だけ長め（サーバー 30 秒・画面 40 秒。ふつうの提案はサーバー 15 秒・画面 25 秒）。試験では 5〜16 秒で返った。
+  - AI が使えないときは簡易版（`source: "local"`）を返し、`dialogue` は付かない。
 - `AiSuggestionResult` の `source` は、AI の答えなら `"ai"`、簡易提案なら `"local"`。
 - `ANTHROPIC_API_KEY` 未設定時や通信失敗時は画面側の簡易スコア提案へ自動でフォールバックする（`source: "local"`、`expression: "normal"`）。
 
