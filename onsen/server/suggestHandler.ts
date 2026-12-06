@@ -40,7 +40,7 @@ const BASE_RULES = `以下は、どの役柄でも共通の仕事と決まりで
 - 要望が空、または温泉と関係ない場合は、候補の特徴から一般的におすすめしやすい 1 湯を選ぶ。
 - access が「日帰り入浴」の施設を優先する。「宿泊者向け」「足湯」は、利用者が宿泊や足湯を求めているときだけ選ぶ。利用者が泊まりを求めているときは、「宿泊者向け」の施設を優先して選ぶ。「季節営業」「利用条件は要確認」を選ぶときは、理由文で利用条件の確認を促す。
 - 料金は admission に書かれたとおりに書く。情報の少ない施設は、書かれている事実（エリア・泉質・タグ・料金）だけで説明する。
-- 口調や重視することは、上の役柄の指示に従う。
+- 口調は、上の役柄の指示に従う。役柄の「重視すること」は、要望に同じくらい合う候補の中から選ぶときの決め手にする。要望に合わない施設を、役柄の好みだけで選ばない。
 - 体の不調が治る・効く・良くなるといった効果は書かない（「効く」という言葉も使わない）。
 
 出力:
@@ -145,9 +145,6 @@ function parseRequestBody(rawBody: string): ParseResult {
   }
   const { query, candidateIds, persona } = body as Record<string, unknown>;
 
-  if (persona !== undefined && !isPersonaId(persona)) {
-    return { ok: false, error: "unknown_persona" };
-  }
 
   if (typeof query !== "string") return { ok: false, error: "query_must_be_string" };
   const trimmedQuery = query.trim();
@@ -170,7 +167,8 @@ function parseRequestBody(rawBody: string): ParseResult {
     value: {
       query: trimmedQuery,
       candidateIds: [...new Set(candidateIds)],
-      persona: persona ?? DEFAULT_PERSONA
+      // 知らないペルソナは断らず、標準のソムリエとして答える（画面とサーバーの版がずれても AI が止まらないように）
+      persona: isPersonaId(persona) ? persona : DEFAULT_PERSONA
     }
   };
 }
@@ -197,7 +195,7 @@ function toCandidateFacts(o: Onsen) {
   if (flags.length > 0) facts.flags = flags;
   if (o.tags.length > 0) facts.tags = o.tags;
   // 検索用のキーワードには古い金額（例: 「500円」）が残っていることがあるので、金額は admission だけから渡す
-  const extraKeywords = o.keywords.filter((k) => !o.tags.includes(k) && !/\d\s*円/.test(k));
+  const extraKeywords = o.keywords.filter((k) => !o.tags.includes(k) && !/[0-9０-９]\s*円|ワンコイン/.test(k));
   if (extraKeywords.length > 0) facts.keywords = extraKeywords;
   if (o.maniacFact) facts.maniacFact = o.maniacFact;
   if (o.afterCombo) facts.afterCombo = o.afterCombo;

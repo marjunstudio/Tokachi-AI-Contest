@@ -43,7 +43,9 @@ export function personaImageUrl(
   expression: PersonaExpression = "normal",
   size: "face" | "full" = "face"
 ): string {
-  return `/personas/${id}/${expression}${size === "face" ? "-face" : ""}.webp`;
+  // アプリがサブフォルダに公開されても見つかるように、Vite の BASE_URL を頭に付ける（サーバー側から呼ばれたときは "/"）
+  const base = (import.meta.env?.BASE_URL as string | undefined) ?? "/";
+  return `${base}personas/${id}/${expression}${size === "face" ? "-face" : ""}.webp`;
 }
 
 export function isPersonaId(value: unknown): value is PersonaId {
