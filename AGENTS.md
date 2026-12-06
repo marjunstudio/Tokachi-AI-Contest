@@ -4,9 +4,9 @@
 
 ## 1. プロジェクト概要
 
-- **アプリ**: `onsen/` — とかちモール温泉ナビ（通常検索 × AIソムリエ提案）
+- **アプリ**: `onsen/` — とかち湯めぐり（十勝の温泉検索 × AIソムリエ提案）
 - **仕様書**: 実装前に必ず `onsen/SPEC.md` を参照すること。
-- **技術スタック**: Vite + React 18 + TypeScript（strict）+ CSS Modules
+- **技術スタック**: Vite + React 18 + TypeScript（strict）+ CSS Modules + Supabase（PostgreSQL）+ Anthropic Claude API（`/api/suggest`）
 
 ## 2. よく使うコマンド
 
@@ -36,9 +36,11 @@ npm --prefix onsen run build
   - `onsen/src/App.tsx` / `onsen/src/App.module.css`
   - `onsen/src/index.css`
 - **データ・ロジック担当**:
-  - `onsen/src/data/onsenData.ts`
-  - `onsen/src/lib/onsenRepository.ts`
+  - `onsen/src/data/onsenData.ts` / `onsenDirectory.ts` 等
+  - `onsen/src/lib/onsenRepository.ts` / `onsenMapper.ts` / `supabaseClient.ts`
   - `onsen/src/lib/suggestOnsen.ts`
+  - `onsen/server/`（AI提案 API サーバー）
+  - `onsen/supabase/`（DB スキーマ・シード SQL）
 - **検索・AI相談UI担当**:
   - `onsen/src/components/SearchPanel.tsx` / `.module.css`
   - `onsen/src/components/AiConsultPanel.tsx` / `.module.css`
@@ -62,6 +64,7 @@ npm --prefix onsen run build
 
 ## 5. 実装・検証の約束
 
-- AI提案ロジックは `onsen/src/lib/suggestOnsen.ts` の `suggestOnsen` 関数に閉じ込め、UIコンポーネントから直接外部APIを叩かないこと。
-- 施設情報はハルシネーションを防ぐため、必ず `onsen/src/data/onsenData.ts` の実在マスターデータを参照（Grounding）すること。
+- AI提案ロジックは `onsen/src/lib/suggestOnsen.ts` と `onsen/server/` に閉じ込め、UIコンポーネントから直接外部APIを叩かないこと。
+- 施設情報はハルシネーションを防ぐため、必ず Supabase DB または `onsen/src/data/onsenData.ts` の実在マスターデータを参照（Grounding）すること。
+- **仕様・ドキュメントの同期（必須）**: 機能仕様・データ構造・ディレクトリ構成・環境変数を変更した場合は、実装と同じタイミングで `README.md`・`onsen/SPEC.md`・`onsen/.env.example` も必ず最新の状態に更新すること。
 - 変更後は必ず `npm --prefix onsen run build` を実行し、TypeScript の型エラーとビルドが通ることを確認してから完了とすること。

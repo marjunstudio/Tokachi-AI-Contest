@@ -2,7 +2,7 @@
 
 - **サービス名**: とかち湯めぐり（十勝の温泉検索 × ソムリエAI）
 - **対象イベント**: 十勝AIアプリコンテスト2026（提出締切: 2026-12-06 16:00）
-- **ステータス**: ドラフト（機能設計・UI方針の合意用）
+- **ステータス**: 実装同期済み（現行アプリ・DB・AI API 仕様を反映）
 
 ---
 
@@ -36,7 +36,7 @@
 #### タブA：「条件でさがす」（初期表示）
 普段使いの温泉検索機能。
 - **フリーワード検索**: 施設名・エリア・特徴タグ・泉質でのリアルタイム絞り込み
-- **エリアフィルター**: `すべて` / `帯広` / `音更` / `幕別`（必要に応じて他町村を追加）
+- **エリアフィルター**: `すべて` ＋ 十勝19市町村（帯広・音更・士幌・上士幌・鹿追・新得・清水・芽室・中札内・更別・大樹・広尾・幕別・池田・豊頃・本別・足寄・陸別・浦幌）
 - **条件フィルター（複数選択可）**:
   - `500円前後`（銭湯価格）
   - `とろみ強め`（とろみ度 4以上）
@@ -60,8 +60,8 @@
 ### 3.3 右カラム：地図 ＋ 施設詳細／AI提案
 
 #### 十勝エリアマップ
-- 帯広市街・音更・十勝川温泉・幕別の位置関係がわかるシンプルなマップ
-- 検索で絞り込んだ施設ピンを強調表示、現在選択中の1湯をハイライト
+- 十勝19市町村をカバーする実地図（OpenStreetMap、または `VITE_GOOGLE_MAPS_API_KEY` 設定時は Google マップ）
+- 十勝管内の行政境界を表示し、検索で絞り込んだ施設ピンを強調・現在選択中の1湯をハイライト
 - ピンを直接クリックして施設詳細へ切替可能
 
 #### 施設詳細・AI提案カード
@@ -90,58 +90,63 @@
 - **フラットな単色ベース ＋ 細い1pxボーダー**で整理した、毎日使いたくなる実用アプリの佇まい。
 - アクセントカラーはモール温泉を想起させる**落ち着いた琥珀茶1色**に絞る。
 - タイトルやラベルは日本語で短く端的にし、余白と文字サイズの強弱だけで視認性を作る。
-- **未確定（要決定）**: ベース配色を「白・生成り系の明るいフラットUI」にするか「落ち着いたダーク単色UI」にするか。
+- ベース配色は白・生成り系の明るいフラットUIを採用。
 
 ---
 
 ## 5. データ構造・アーキテクチャ
 
-### 5.1 施設マスターデータ（`onsen-data.js`）
-AIのハルシネーション（存在しない温泉や誤った営業時間の生成）を防ぐため、実在施設を構造化JSONとして保持し、検索フィルターとAIのGrounding（参照元）の両方に使う。
+### 5.1 施設マスターデータ（Supabase DB ＋ 静的フォールバック）
+AIのハルシネーション（存在しない温泉や誤った営業時間の生成）を防ぐため、十勝19市町村・62施設の実在データを構造化して保持し、検索フィルターとAIのGrounding（参照元）の両方に使う。
+
+- **データベース（Supabase / PostgreSQL）**: `onsen/supabase/schema.sql`（`areas` / `onsens` の2テーブル構成、公開読み取り専用 RLS）、`onsen/supabase/seed.sql`
+- **静的マスター（フォールバック兼ソース）**: `onsen/src/data/onsenData.ts` ＋ `onsen/src/data/onsenDirectory.ts`
+- **取得境界**:
+  - 画面側: `onsen/src/lib/onsenRepository.ts`（`fetchOnsenList`）
+  - サーバー側: `onsen/server/onsenSource.ts`（`createSupabaseOnsenSource` / `staticOnsenSource`）
+  - 共通マッパー: `onsen/src/lib/onsenMapper.ts`
 
 ```json
 {
   "id": "asahiyu",
   "name": "アサヒ湯",
+  "shortName": "アサヒ湯",
   "area": "帯広",
   "subArea": "駅近",
-  "price": "大人 500円前後",
-  "priceValue": 500,
-  "hours": "14:00〜22:00（不定休）",
-  "coords": { "x": 46, "y": 54 },
+  "admission": {
+    "kind": "fee",
+    "yen": 550,
+    "sourceUrl": "https://onsen.nifty.com/obihiro-onsen/onsen008018/"
+  },
+  "hours": "13:00〜23:00（最終受付 22:30）／日曜のみ 6:00〜10:00も営業",
+  "coords": { "lat": 42.9162874, "lng": 143.2105486 },
+  "access": "日帰り入浴",
+  "sourceUrl": "https://obikan.jp/nighttime/onsenkyo/asahi/",
   "mapQuery": "アサヒ湯 帯広",
   "meters": { "toromi": 5, "temp": 5, "sauna": 3, "mania": 5 },
   "flags": {
-    "budget500": true,
-    "morning": false,
+    "morning": true,
     "lateNight": false,
     "familyBath": false
   },
-  "tags": ["鮮度ガチ勢", "シャワーも源泉", "レトロ銭湯"],
-  "maniacFact": "加温・加水・循環なし。シャワーやカランまで全部モール源泉100%。",
+  "tags": ["鮮度ガチ勢", "シャワーも源泉", "レトロ銭湯", "100%かけ流し"],
+  "maniacFact": "加温・加水・循環なし。シャワーやカランから出るお湯まで全部モール源泉100%。",
   "routine": ["..."],
   "afterCombo": "..."
 }
 ```
 
 ### 5.2 AI提案インターフェースの分離
-AI提案ロジックは単一の非同期関数に閉じ込め、デモ（モック）から本番（LLM API）へ最小変更で移行できるようにする。
-
-```js
-// 入力: { query: string, candidates: Onsen[] }
-// 出力: { primaryId: string, runnerUpIds: string[], reason: string, routine: string[], afterCombo: string }
-async function suggestOnsen({ query, candidates }) { ... }
-```
-
-### 5.3 外部API連携（本番フェーズ）
-- **AI生成**: Gemini API 等に `candidates`（JSON）と `query` を渡し、構造化JSONで提案を返却。
+- 画面側は `onsen/src/lib/suggestOnsen.ts` の `suggestOnsen` 関数から `/api/suggest` へ `query` と `candidateIds` のみを送信する。
+- サーバー側（`onsen/server/suggestHandler.ts`）は `candidateIds` に対応する施設情報を Supabase DB（未設定・失敗時は静的データ）から直接引き直し、Anthropic Claude API（既定: `claude-haiku-5-5`）の構造化出力で `primaryId`・`matchScore`・`runnerUps`・`reason` を返却する。
+- `ANTHROPIC_API_KEY` 未設定時や通信失敗時は画面側の簡易スコア提案へ自動でフォールバックする。
 
 ---
 
 ## 6. 開発マイルストーン（コンテスト当日〜提出）
 
 1. **Step 1（完了）**: モック試作プロトタイプ作成（`onsen/`）
-2. **Step 2（次）**: 本仕様書の確定（フィルター項目・ベース配色の決定）
-3. **Step 3**: 通常検索タブ＋検索×AI連携＋脱AIフラットUIへの刷新
-4. **Step 4**: 実データ拡充（15〜20施設目標）＋ Open-Meteo API ＆ LLM API 接続
-5. **Step 5**: スマホ表示確認・体験タイム向けデモ導線チェック・発表準備
+2. **Step 2（完了）**: 仕様確定・通常検索タブ＋検索×AI連携＋脱AIフラットUIへの刷新
+3. **Step 3（完了）**: 十勝19市町村・62施設の実データ拡充＋実地図（OpenStreetMap / Google Maps）対応
+4. **Step 4（完了）**: Supabase DB 導入（画面・AI サーバー双方から参照）＋ Anthropic Claude API（`/api/suggest`）接続
+5. **Step 5（進行中）**: スマホ表示確認・体験タイム向けデモ導線チェック・発表準備

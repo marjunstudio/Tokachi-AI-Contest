@@ -4,9 +4,11 @@
 
 ## ディレクトリ構成
 
-- `onsen/` — **とかち湯めぐり**（Vite + React + TypeScript）
+- `onsen/` — **とかち湯めぐり**（Vite + React + TypeScript + Supabase + Claude API）
   - `onsen/SPEC.md` — 機能設計・UI方針の仕様書
-  - `onsen/src/` — アプリケーション本体
+  - `onsen/src/` — フロントエンド本体
+  - `onsen/server/` — AIソムリエ提案 API（`/api/suggest`）
+  - `onsen/supabase/` — Supabase 用テーブル定義（`schema.sql`）・初期データ（`seed.sql`）
 - `docs/` — イベント資料・調査メモ
 
 ---
@@ -29,17 +31,28 @@ cd onsen
 npm install
 ```
 
-### 3. ローカル開発サーバーの起動
+### 3. 環境変数の設定（任意）
+DB・AI提案・Google マップ連携を使う場合は、`onsen/.env.example` を `onsen/.env.local` にコピーして必要な値を書き換えます。未設定のままでもローカル静的データ＋OpenStreetMap＋簡易提案へ自動フォールバックするため、そのまま起動できます。
+
+### 4. ローカル開発サーバーの起動
 ```sh
 npm run dev
 ```
-ターミナルに表示される URL（通常 `http://localhost:5173`）をブラウザで開きます。
+ターミナルに表示される URL（通常 `http://localhost:5173`）をブラウザで開きます。開発サーバーは `/api/suggest` も同時に起動します。
 
-### 4. 型チェック・本番ビルドの確認
+### 5. 型チェック・本番ビルドの確認
 コミットやプルリクエストの前に、型エラーがないか確認します。
 ```sh
 npm run build
 ```
+
+---
+
+## AIソムリエ提案 API（`/api/suggest`）
+
+- `onsen/server/suggestHandler.ts` が Anthropic Claude API へ問い合わせ、構造化 JSON でおすすめ 1 湯・次点 2 湯・理由文を返します。
+- ハルシネーションを防ぐため、AI には画面からの自由入力ではなくサーバー側で DB（または静的マスターデータ）から取得した実在施設情報のみを渡します。
+- `ANTHROPIC_API_KEY` はサーバー側の環境変数として扱い、フロントエンドには露出しません。
 
 ---
 
@@ -74,10 +87,12 @@ VITE_GOOGLE_MAPS_MAP_ID=
   - `onsen/src/types/onsen.ts`（データ型定義）
   - `onsen/src/App.tsx` / `App.module.css`（画面全体の繋ぎ込み）
   - `onsen/src/components/Header.tsx` / `Header.module.css`
-- **A担当（データ・AIロジック）**
-  - `onsen/src/data/onsenData.ts`
-  - `onsen/src/lib/onsenRepository.ts`
+- **A担当（データ・DB・AIロジック）**
+  - `onsen/src/data/onsenData.ts` / `onsenDirectory.ts` 等
+  - `onsen/src/lib/onsenRepository.ts` / `onsenMapper.ts` / `supabaseClient.ts`
   - `onsen/src/lib/suggestOnsen.ts`
+  - `onsen/server/`
+  - `onsen/supabase/`
 - **B担当（左カラム：検索・AI相談UI）**
   - `onsen/src/components/SearchPanel.tsx` / `SearchPanel.module.css`
   - `onsen/src/components/AiConsultPanel.tsx` / `AiConsultPanel.module.css`
