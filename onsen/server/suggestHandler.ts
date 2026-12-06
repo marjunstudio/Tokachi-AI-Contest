@@ -8,13 +8,14 @@ import {
   DEFAULT_PERSONA,
   isAnswerExpression,
   isPersonaId,
-  type PersonaExpression,
+  type AnswerExpression,
   type PersonaId
 } from "./personaCatalog.js";
 import { PERSONA_PROMPTS } from "./personaPrompts.js";
 import { describeNow, openStatusFor, type OpenStatus } from "./openStatus.js";
 import {
   SUGGEST_LIMITS,
+  type DialogueLine,
   type SuggestApiRequest,
   type SuggestApiResponse
 } from "./suggestApiTypes.js";
@@ -36,12 +37,17 @@ export interface SuggestHandlerDeps {
 const DEFAULT_MODEL = "claude-haiku-5-5";
 /** AI の返事を待つ上限。画面側の待ち時間（25 秒）より短くする */
 const UPSTREAM_TIMEOUT_MS = 15_000;
+/** 対談は書く量が多いので長めに待つ。画面側の対談の待ち時間（40 秒）より短くする */
+const DIALOGUE_UPSTREAM_TIMEOUT_MS = 30_000;
 const ID_PATTERN = /^[a-z0-9_-]{1,64}$/;
 /** 理由文として短すぎる答えは捨てる（指示は 120〜200 字） */
 const MIN_REASON_CHARS = 20;
+/** 対談の 1 行として短すぎる発言は捨てる */
+const MIN_DIALOGUE_LINE_CHARS = 4;
 
-// 全ペルソナ共通の決まり。ペルソナの指示（personaPrompts.ts）の後ろに付ける
-const BASE_RULES = `以下は、どの役柄でも共通の仕事と決まりです。役柄の指示より優先します。
+// 全ペルソナ共通の決まり。ペルソナの指示（personaPrompts.ts）の後ろに付ける。
+// 1 人で答えるときは COMMON_RULES + SINGLE_OUTPUT、2 人の対談では COMMON_RULES + DIALOGUE_OUTPUT
+const COMMON_RULES = `以下は、どの役柄でも共通の仕事と決まりです。役柄の指示より優先します。
 
 仕事: 十勝のモール温泉について、利用者の本音（気分・体の状態・希望）を読み、渡された候補施設の中から今夜行くのに一番合う 1 湯と、次点を選びます。
 
@@ -52,7 +58,7 @@ const BASE_RULES = `以下は、どの役柄でも共通の仕事と決まりで
 - 要望が空、または温泉と関係ない場合は、候補の特徴から一般的におすすめしやすい 1 湯を選ぶ。
 - access が「日帰り入浴」の施設を優先する。「宿泊者向け」「足湯」は、利用者が宿泊や足湯を求めているときだけ選ぶ。利用者が泊まりを求めているときは、「宿泊者向け」の施設を優先して選ぶ。「季節営業」「利用条件は要確認」を選ぶときは、理由文で利用条件の確認を促す。
 - 料金は admission に書かれたとおりに書く。情報の少ない施設は、書かれている事実（エリア・泉質・タグ・料金）だけで説明する。
-- 口調は、上の役柄の指示に従う。役柄の「重視すること」は、要望に同じくらい合う候補の中から選ぶときの決め手にする。要望に合わない施設を、役柄の好みだけで選ばない。
+- 口調は、上の役柄の指示に従う（役柄が 2 人のときは、それぞれの指示に従う）。役柄の「重視すること」は、要望に同じくらい合う候補の中から選ぶときの決め手にする。要望に合わない施設を、役柄の好みだけで選ばない。
 - 体の不調が治る・効く・良くなるといった効果は書かない（「効く」という言葉も使わない）。
 
 営業時間について:
@@ -63,9 +69,18 @@ const BASE_RULES = `以下は、どの役柄でも共通の仕事と決まりで
 - 営業中の候補が無いときは、次に開くのが早い施設を中心に選び、理由文で、今は営業時間外であることと、openStatus に書かれた次に開く時刻をひと言添える。
 - 利用者が「明日の朝」「週末」など行く時間を書いていれば、openStatus より、その時間に営業しているかを hours から読んで優先する。
 - openState が unknown の施設を選ぶときは、理由文に「お出かけ前に営業時間をご確認ください」と添える。
-- 時刻は openStatus と hours に書かれたものだけを書く。
+- 時刻は openStatus と hours に書かれたものだけを書く。`;
 
-出力:
+// 表情の選び方（1 人の答えと、対談の各行で共通）
+const EXPRESSION_RULES = `  1. troubled: 温泉と関係ない質問や、要望に合う湯が見つからないとき
+  2. sorry: 今は営業時間外で、すぐには入れない湯をすすめるとき
+  3. caring: 疲れ・痛み・冷えなど、体や気持ちを気づかう本音のとき
+  4. surprised: 意外な要望・珍しい要望のとき
+  5. confident: matchScore が 85 以上で、自信をもってすすめるとき
+  6. smile: ふつうにおすすめするとき
+  7. normal: 上のどれにも当てはまらないとき`;
+
+const SINGLE_OUTPUT = `出力:
 - primaryId: 一番のおすすめの id
 - matchScore: 要望との合い具合（0〜99 の整数）
 - runnerUps: 次点を最大 2 件。primaryId とは別の施設で、重複させない。候補が 1 件しかなければ空の配列
@@ -74,13 +89,28 @@ const BASE_RULES = `以下は、どの役柄でも共通の仕事と決まりで
   - toromi などの指標は数字や項目名で書かず、「とろみが強い」のように言葉で表す。
   - 見出し・箇条書き・記号の装飾は使わない。
 - expression: 理由文を話すときの役柄の表情。上から順に見て、最初に当てはまるものを 1 つ選ぶ。
-  1. troubled: 温泉と関係ない質問や、要望に合う湯が見つからないとき
-  2. sorry: 今は営業時間外で、すぐには入れない湯をすすめるとき
-  3. caring: 疲れ・痛み・冷えなど、体や気持ちを気づかう本音のとき
-  4. surprised: 意外な要望・珍しい要望のとき
-  5. confident: matchScore が 85 以上で、自信をもってすすめるとき
-  6. smile: ふつうにおすすめするとき
-  7. normal: 上のどれにも当てはまらないとき`;
+${EXPRESSION_RULES}`;
+
+const DIALOGUE_OUTPUT = `対談のしかた:
+- 上の 2 人の役柄が、利用者の本音について話し合い、今夜の 1 湯を一緒に決めます。会話は <dialogue_order> に書かれた人から始め、2 人が交互に話す。1 人 2〜3 回ずつ、全部で 4〜6 行。
+- 1 行は 1 人の 1 回の発言で、1〜2 文（40〜90 字ほど）。それぞれ自分の役柄の口調で話し、自分の「重視すること」から候補を推したり、相手の意見に答えたりする。
+- 意見が分かれてもよいが、相手を見下したり否定しすぎたりしない。
+- 最後の 1〜2 行で、2 人が primaryId の施設に決めたことがはっきり分かるようにする（合意で終わる）。
+- 会話の中で施設に触れるときは、候補の name で呼ぶ（id は書かない）。候補に書かれていない事実を足さない決まりは、会話でも同じ。施設どうしの位置関係（隣・近く・同じ建物など）も、候補に書かれていなければ言わない。
+- 会話もまとめも日本語だけで書く（英単語を混ぜない）。
+- 上の決まりで「理由文に添える」とあること（営業時間外・利用条件・営業時間の確認など）は、会話の中でどちらかが触れ、reason にも書く。
+- toromi・temp などの指標は、会話でも数字や項目名で言わず、「とろみが強い」「熱め」のように言葉で表す。
+- 会話の中では、見出し・箇条書き・記号の装飾・話し手の名前の前置きは使わない。
+
+出力:
+- dialogue: 会話の行の配列。各行は persona（話す人の id）・text（発言）・expression（その発言のときの表情）。
+  - expression は、その発言の内容に合うものを、上から順に見て最初に当てはまるものを 1 つ選ぶ。
+${EXPRESSION_RULES}
+- primaryId: 2 人が決めた 1 湯の id
+- matchScore: 要望との合い具合（0〜99 の整数）
+- runnerUps: 次点を最大 2 件。primaryId とは別の施設で、重複させない。候補が 1 件しかなければ空の配列
+- reason: 2 人の結論のまとめ。primaryId の施設をすすめる理由を、どちらの役柄の口調でもない、落ち着いたです・ます調の日本語 2〜3 文（120〜200 字ほど）で書く。次点やほかの施設には触れない。toromi などの指標は言葉で表す。
+- expression: まとめ（reason）に合う表情。dialogue と同じ選び方で 1 つ。`;
 
 export async function handleSuggestRequest(
   request: Request,
@@ -126,7 +156,7 @@ export async function handleSuggestRequest(
   try {
     const result = await askClaude(
       parsed.value.query,
-      parsed.value.persona,
+      parsed.value.dialoguePersonas ?? parsed.value.persona,
       timed,
       now,
       statuses,
@@ -168,7 +198,13 @@ async function readBodyWithLimit(request: Request, limit: number): Promise<strin
   return new TextDecoder().decode(merged);
 }
 
-type ParsedRequest = SuggestApiRequest & { persona: PersonaId };
+type PersonaPair = [PersonaId, PersonaId];
+
+type ParsedRequest = Omit<SuggestApiRequest, "dialogue"> & {
+  persona: PersonaId;
+  /** 対談を頼まれたときだけ入る（確かめ済みの別々の 2 人） */
+  dialoguePersonas?: PersonaPair;
+};
 
 // 「明日」「朝」「週末」など、行く時間を書いていそうな言葉。
 // 「2時間」「朝から疲れた」「休みたい」のような、行く時間ではない言い方には反応しないよう絞っている
@@ -230,8 +266,7 @@ function parseRequestBody(rawBody: string): ParseResult {
   if (typeof body !== "object" || body === null) {
     return { ok: false, error: "invalid_body" };
   }
-  const { query, candidateIds, persona } = body as Record<string, unknown>;
-
+  const { query, candidateIds, persona, dialogue } = body as Record<string, unknown>;
 
   if (typeof query !== "string") return { ok: false, error: "query_must_be_string" };
   const trimmedQuery = query.trim();
@@ -249,13 +284,35 @@ function parseRequestBody(rawBody: string): ParseResult {
     return { ok: false, error: "invalid_candidate_id" };
   }
 
+  // 対談は 2 人の組み合わせで指示が変わるので、ふつうのペルソナと違い、知らない人は断る（画面側は簡易版に戻る）
+  let dialoguePersonas: PersonaPair | undefined;
+  if (dialogue !== undefined) {
+    const personas =
+      typeof dialogue === "object" && dialogue !== null
+        ? (dialogue as Record<string, unknown>).personas
+        : undefined;
+    if (
+      !Array.isArray(personas) ||
+      personas.length !== 2 ||
+      !isPersonaId(personas[0]) ||
+      !isPersonaId(personas[1])
+    ) {
+      return { ok: false, error: "dialogue_needs_two_known_personas" };
+    }
+    if (personas[0] === personas[1]) {
+      return { ok: false, error: "dialogue_personas_must_differ" };
+    }
+    dialoguePersonas = [personas[0], personas[1]];
+  }
+
   return {
     ok: true,
     value: {
       query: trimmedQuery,
       candidateIds: [...new Set(candidateIds)],
       // 知らないペルソナは断らず、標準のソムリエとして答える（画面とサーバーの版がずれても AI が止まらないように）
-      persona: isPersonaId(persona) ? persona : DEFAULT_PERSONA
+      persona: isPersonaId(persona) ? persona : DEFAULT_PERSONA,
+      ...(dialoguePersonas ? { dialoguePersonas } : {})
     }
   };
 }
@@ -289,24 +346,46 @@ function toCandidateFacts(o: Onsen) {
   return facts;
 }
 
+/** 1 人なら PersonaId、対談なら 2 人の組 */
 async function askClaude(
   query: string,
-  persona: PersonaId,
+  speakers: PersonaId | PersonaPair,
   candidates: Onsen[],
   now: Date,
   statuses: Map<string, OpenStatus>,
   deps: SuggestHandlerDeps
 ): Promise<SuggestApiResponse> {
+  const pair = Array.isArray(speakers) ? speakers : null;
   const client = new Anthropic({
     apiKey: deps.apiKey,
-    timeout: UPSTREAM_TIMEOUT_MS,
+    timeout: pair ? DIALOGUE_UPSTREAM_TIMEOUT_MS : UPSTREAM_TIMEOUT_MS,
     maxRetries: 0 // やり直しはしない（画面側が簡易版に戻る。使いすぎ・待たせすぎを防ぐ）
   });
   const ids = candidates.map((c) => c.id);
 
+  const dialogueSchema = pair
+    ? {
+        dialogue: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              persona: { type: "string", enum: [...pair] },
+              text: { type: "string" },
+              expression: { type: "string", enum: [...ANSWER_EXPRESSIONS] }
+            },
+            required: ["persona", "text", "expression"],
+            additionalProperties: false
+          }
+        }
+      }
+    : {};
+
+  // 対談では会話を先に書かせ、話し合いの結果として 1 湯を出させる
   const schema = {
     type: "object",
     properties: {
+      ...dialogueSchema,
       primaryId: { type: "string", enum: ids },
       matchScore: { type: "integer" },
       runnerUps: {
@@ -324,7 +403,14 @@ async function askClaude(
       reason: { type: "string" },
       expression: { type: "string", enum: [...ANSWER_EXPRESSIONS] }
     },
-    required: ["primaryId", "matchScore", "runnerUps", "reason", "expression"],
+    required: [
+      ...(pair ? ["dialogue"] : []),
+      "primaryId",
+      "matchScore",
+      "runnerUps",
+      "reason",
+      "expression"
+    ],
     additionalProperties: false
   };
 
@@ -345,13 +431,14 @@ async function askClaude(
     "",
     "<user_request>",
     neutralizeTags(query) || "（要望なし。候補の中からおすすめを選んでください）",
-    "</user_request>"
+    "</user_request>",
+    ...(pair ? ["", `<dialogue_order>${pair[0]} から話し始め、${pair[1]} と交互に話す</dialogue_order>`] : [])
   ].join("\n");
 
   const response = await client.messages.create({
     model: deps.model || DEFAULT_MODEL,
     max_tokens: 4096,
-    system: `${PERSONA_PROMPTS[persona]}\n\n${BASE_RULES}`,
+    system: pair ? dialogueSystemPrompt(pair) : `${PERSONA_PROMPTS[speakers as PersonaId]}\n\n${COMMON_RULES}\n\n${SINGLE_OUTPUT}`,
     output_config: {
       effort: "low",
       format: { type: "json_schema", schema }
@@ -367,7 +454,55 @@ async function askClaude(
     .map((block) => (block.type === "text" ? block.text : ""))
     .join("");
 
-  return sanitizeModelOutput(JSON.parse(text), new Set(ids));
+  const parsedOutput: unknown = JSON.parse(text);
+  const result = sanitizeModelOutput(parsedOutput, new Set(ids));
+  if (pair) result.dialogue = sanitizeDialogue(parsedOutput, pair);
+  return result;
+}
+
+/** 対談の指示。2 人の役柄を id 付きで並べ、そのあとに共通の決まりと対談の決まりを付ける */
+function dialogueSystemPrompt(pair: PersonaPair): string {
+  const roles = pair
+    .map((id) => `<role id="${id}">\n${PERSONA_PROMPTS[id]}\n</role>`)
+    .join("\n\n");
+  return [
+    "この依頼では、次の 2 人の役柄を演じ分けて、2 人の対談を書きます。それぞれの指示の「あなた」は、その役柄のことです。",
+    roles,
+    COMMON_RULES,
+    DIALOGUE_OUTPUT
+  ].join("\n\n");
+}
+
+/**
+ * 対談の中身をコードで確かめて整える。
+ * 話し手は選ばれた 2 人だけ・1 人 2 回以上・全体 4〜6 行でなければ、使えない答えとして捨てる（画面側は簡易版に戻る）
+ */
+function sanitizeDialogue(raw: unknown, pair: PersonaPair): DialogueLine[] {
+  const items = (raw as Record<string, unknown>).dialogue;
+  if (!Array.isArray(items)) throw new Error("model_output_dialogue_missing");
+  const lines: DialogueLine[] = [];
+  for (const item of items) {
+    if (typeof item !== "object" || item === null) continue;
+    const { persona, text, expression } = item as Record<string, unknown>;
+    const speaker = pair.find((id) => id === persona);
+    if (!speaker) throw new Error("model_output_dialogue_unknown_speaker");
+    const body = typeof text === "string" ? text.trim() : "";
+    if (body.length < MIN_DIALOGUE_LINE_CHARS) continue;
+    lines.push({
+      persona: speaker,
+      text: truncateAtSentence(body, SUGGEST_LIMITS.maxDialogueLineChars),
+      expression: pickExpression(expression)
+    });
+  }
+  if (lines.length < SUGGEST_LIMITS.minDialogueLines || lines.length > SUGGEST_LIMITS.maxDialogueLines) {
+    throw new Error(`model_output_dialogue_length_${lines.length}`);
+  }
+  for (const id of pair) {
+    if (lines.filter((l) => l.persona === id).length < 2) {
+      throw new Error("model_output_dialogue_one_sided");
+    }
+  }
+  return lines;
 }
 
 /** 利用者の文章でタグを閉じて偽の指示を混ぜられないよう、< > を全角に置き換える */
@@ -412,7 +547,7 @@ function sanitizeModelOutput(raw: unknown, allowedIds: Set<string>): SuggestApiR
 }
 
 /** 構造化出力で決まった表情しか来ないはずだが、念のため確かめる（外れたら記録して、ふつうの顔） */
-function pickExpression(value: unknown): PersonaExpression {
+function pickExpression(value: unknown): AnswerExpression {
   if (isAnswerExpression(value)) return value;
   console.warn(`[suggest] AI の表情が決まった種類ではなかったので normal にします: ${String(value).slice(0, 30)}`);
   return "normal";
