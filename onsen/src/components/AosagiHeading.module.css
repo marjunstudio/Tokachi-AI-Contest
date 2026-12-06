@@ -1,0 +1,44 @@
+.image {
+  display: none;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 1.05em;
+  vertical-align: -0.08em;
+}
+
+:global([data-font="aosagi"]) .text {
+  display: none;
+}
+
+:global([data-font="aosagi"]) .image {
+  display: inline-block;
+}
+
+.label {
+  position: relative;
+  display: inline-grid;
+  max-width: 100%;
+  vertical-align: -0.12em;
+}
+
+.labelImage {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 1.15em;
+}
+
+@supports (mask-image: url("")) {
+  .labelImage {
+    opacity: 0;
+  }
+
+  .label::after {
+    position: absolute;
+    inset: 0;
+    background-color: currentColor;
+    mask: var(--label-image) center / 100% 100% no-repeat;
+    content: "";
+  }
+}

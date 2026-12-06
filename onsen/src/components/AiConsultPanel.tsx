@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AosagiText } from "./AosagiText";
 import styles from "./AiConsultPanel.module.css";
 
 // Bさん担当: AI相談（本音入力・音声入力・例文チップ）パネル
@@ -10,10 +11,22 @@ interface AiConsultPanelProps {
 }
 
 const PRESETS = [
-  "朝から雪かきして腰がバキバキ。500円で熱めの湯に浸かって帰りにインデアン寄りたい",
-  "仕事で頭がパンパン。白樺サウナとキンキンの水風呂でリセットしたい",
-  "とにかく一番トロトロで鮮度のいい渋いモール温泉に入りたい",
-  "昨日飲みすぎた…昭和レトロな温泉で生き返って食堂でラーメン食べたい"
+  {
+    label: "雪かきのあとに温まりたい",
+    query: "朝から雪かきして体が冷えた。550円以内で熱めの湯に浸かって、帰りにインデアンに寄りたい"
+  },
+  {
+    label: "サウナと水風呂でひと息",
+    query: "白樺サウナと冷たい水風呂でのんびりしたい"
+  },
+  {
+    label: "とろみのあるモール温泉",
+    query: "とろみが強く、源泉かけ流しのモール温泉に入りたい"
+  },
+  {
+    label: "レトロな銭湯と湯上がりごはん",
+    query: "昭和レトロな温泉でゆっくりして、帰り道にラーメンを食べたい"
+  }
 ];
 
 export function AiConsultPanel({
@@ -32,7 +45,7 @@ export function AiConsultPanel({
         .webkitSpeechRecognition;
 
     if (!SpeechRec) {
-      const sample = PRESETS[0];
+      const sample = PRESETS[0].query;
       onChangeQuery(sample);
       onSubmit(sample);
       return;
@@ -56,53 +69,61 @@ export function AiConsultPanel({
 
   return (
     <div className={styles.wrap}>
+      <label className={styles.promptLabel} htmlFor="onsen-consult-prompt">
+        <AosagiText>どんな温泉に入りたいですか？</AosagiText>
+      </label>
       <textarea
+        id="onsen-consult-prompt"
         className={styles.textarea}
         value={query}
         onChange={(e) => onChangeQuery(e.target.value)}
         onKeyDown={(e) => {
-          if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+          if (!isSuggesting && (e.metaKey || e.ctrlKey) && e.key === "Enter") {
             e.preventDefault();
             onSubmit(query);
           }
         }}
-        placeholder="今の疲れや気分、帰り道の予定をそのまま入力してください"
-        aria-label="今の気分や条件を入力"
+        placeholder="例：帯広で、夜遅くまで入れる温泉を探したい"
       />
 
       <div className={styles.actions}>
         <button
           type="button"
           className={`${styles.voiceBtn} ${isListening ? styles.listening : ""}`}
+          disabled={isListening || isSuggesting}
+          aria-busy={isListening || undefined}
           onClick={handleVoice}
         >
-          {isListening ? "聞き取り中…" : "音声で入力"}
+          <AosagiText>{isListening ? "聞き取り中…" : "音声で入力"}</AosagiText>
         </button>
 
         <button
           type="button"
           className={styles.submitBtn}
           disabled={isSuggesting}
+          aria-busy={isSuggesting || undefined}
           onClick={() => onSubmit(query)}
         >
-          {isSuggesting ? "提案を作成中…" : "AIに1湯を選んでもらう"}
+          <AosagiText>{isSuggesting ? "提案を作成中…" : "おすすめを表示"}</AosagiText>
         </button>
       </div>
 
       <div className={styles.presets}>
-        <p className={styles.presetsLabel}>例文から試す</p>
+        <p className={styles.presetsLabel}><AosagiText>例文から試す</AosagiText></p>
         <div className={styles.presetList}>
-          {PRESETS.map((text) => (
+          {PRESETS.map((preset) => (
             <button
-              key={text}
+              key={preset.label}
               type="button"
               className={styles.presetBtn}
+              disabled={isSuggesting}
               onClick={() => {
-                onChangeQuery(text);
-                onSubmit(text);
+                onChangeQuery(preset.query);
+                onSubmit(preset.query);
               }}
             >
-              {text}
+              <AosagiText>{preset.label}</AosagiText>
+              <span aria-hidden="true">→</span>
             </button>
           ))}
         </div>

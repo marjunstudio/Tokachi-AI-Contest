@@ -1,175 +1,203 @@
-import type {
-  AiSuggestionResult,
-  Onsen,
-  OnsenReportCounts,
-  ReportKey
-} from "../types/onsen";
+import { useRef, type ReactNode, type Ref } from "react";
+import { getOnsenContact } from "../data/onsenContacts";
+import { ONSEN_DESCRIPTIONS } from "../data/onsenDescriptions";
+import { getAdmissionConfirmation } from "../lib/admission";
+import { getSpringQuality } from "../lib/springQuality";
+import type { AiSuggestionResult, Onsen } from "../types/onsen";
+import { AdmissionPrice } from "./AdmissionPrice";
+import { AosagiText } from "./AosagiText";
+import { OperatingHours } from "./OperatingHours";
 import styles from "./OnsenDetail.module.css";
 
-// Cさん担当: 施設詳細・AI提案ブロック・湯レポパネル
 interface OnsenDetailProps {
   onsen: Onsen;
   allOnsen: Onsen[];
   aiResult: AiSuggestionResult | null;
-  reports: OnsenReportCounts;
-  votedKeys: Set<string>;
-  onVoteReport: (onsenId: string, key: ReportKey) => void;
   onSelectOnsen: (id: string) => void;
+  mobile?: boolean;
+  sheetExpanded?: boolean;
+  onSheetExpandedChange?: (expanded: boolean) => void;
+  sectionRef?: Ref<HTMLElement>;
+  resizeHandle?: ReactNode;
 }
-
-const REPORT_ITEMS: Array<{ key: ReportKey; label: string }> = [
-  { key: "torotoro", label: "お湯トロトロ" },
-  { key: "quiet", label: "今すいてる" },
-  { key: "coldWater", label: "水風呂キンキン" }
-];
 
 export function OnsenDetail({
   onsen,
   allOnsen,
   aiResult,
-  reports,
-  votedKeys,
-  onVoteReport,
-  onSelectOnsen
+  onSelectOnsen,
+  mobile = false,
+  sheetExpanded = false,
+  onSheetExpandedChange,
+  sectionRef,
+  resizeHandle
 }: OnsenDetailProps) {
-  const showAiBlock = aiResult !== null && aiResult.primaryId === onsen.id;
-  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(onsen.mapQuery)}`;
+  const expandedBySummary = useRef<HTMLElement | null>(null);
+  const suggestion = aiResult?.primaryId === onsen.id ? aiResult : null;
+  const contact = getOnsenContact(onsen.id);
+  const spring = getSpringQuality(onsen.id);
+  const description = ONSEN_DESCRIPTIONS[onsen.id];
+  const sources = new Map<string, string[]>();
+  const factsSources = [
+    ["施設情報", onsen.sourceUrl],
+    ["料金", onsen.admission.sourceUrl],
+    ["営業時間", onsen.hoursSourceUrl],
+    ["泉質", spring.sourceUrl]
+  ] as const;
+  for (const [label, url] of factsSources) {
+    if (url) sources.set(url, [...(sources.get(url) ?? []), label]);
+  }
+  const admissionNote = getAdmissionConfirmation(onsen.admission) ? undefined : onsen.admission.note;
+  const hasFeatures = spring.tags.length > 0 || Boolean(description || spring.note || onsen.maniacFact);
+  const runnerUpList = suggestion?.runnerUps
+    .map(({ id, score }) => ({ score, onsen: allOnsen.find((item) => item.id === id) }))
+    .filter((item): item is { score: number; onsen: Onsen } => item.onsen !== undefined) ?? [];
 
-  const meters = [
-    { label: "とろみ度", val: onsen.meters.toromi },
-    { label: "湯温・熱さ", val: onsen.meters.temp },
-    { label: "サウナ本気度", val: onsen.meters.sauna },
-    { label: "地元マニア度", val: onsen.meters.mania }
-  ];
-
-  const runnerUpList =
-    showAiBlock && aiResult
-      ? aiResult.runnerUps
-          .map((r) => ({
-            score: r.score,
-            onsen: allOnsen.find((o) => o.id === r.id)
-          }))
-          .filter((x): x is { score: number; onsen: Onsen } => Boolean(x.onsen))
-      : [];
+  const features = hasFeatures && (
+    <section className={styles.section} aria-labelledby="onsen-features-title">
+      {!mobile && (
+        <h3 className={styles.sectionTitle} id="onsen-features-title"><AosagiText>温泉の特徴</AosagiText></h3>
+      )}
+      {spring.tags.length > 0 && (
+        <ul className={styles.tags} aria-label="泉質・湯の特徴">
+          {spring.tags.map((tag) => <li key={tag}><AosagiText>{tag}</AosagiText></li>)}
+        </ul>
+      )}
+      {description && <p className={styles.featureCopy}>{description}</p>}
+      {spring.note && <p className={styles.featureCopy}>{spring.note}</p>}
+      {onsen.maniacFact && <p className={styles.featureCopy}>{onsen.maniacFact}</p>}
+    </section>
+  );
 
   return (
-    <section className={styles.card}>
-      <div className={styles.head}>
-        <div>
-          <h2 className={styles.name}>{onsen.name}</h2>
-          <p className={styles.meta}>
-            {onsen.area}・{onsen.subArea} ／ {onsen.price} ／ {onsen.hours}
-          </p>
-          <p className={styles.spring}>{onsen.spring}</p>
-        </div>
-
-        <div className={styles.headActions}>
-          {showAiBlock && aiResult && (
-            <span className={styles.matchBadge}>AI一致度 {aiResult.matchScore}%</span>
-          )}
-          <a
-            href={mapUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.mapLink}
-          >
-            Googleマップで見る
-          </a>
-        </div>
+    <section
+      ref={sectionRef}
+      className={styles.card}
+      data-compact={resizeHandle ? true : undefined}
+      id="onsen-detail"
+      tabIndex={-1}
+      aria-labelledby="onsen-detail-title"
+    >
+      <header className={styles.titleBar}>
+        {resizeHandle}
+        <h2 className={styles.name} id="onsen-detail-title"><AosagiText>{onsen.name}</AosagiText></h2>
+      </header>
+      <div className={styles.overview}>
+        <p className={styles.location}>
+          <span><AosagiText>{`${onsen.area}・${onsen.subArea}`}</AosagiText></span>
+          <span className={styles.access}><AosagiText>{onsen.access}</AosagiText></span>
+        </p>
       </div>
 
-      <div className={styles.tags}>
-        {onsen.tags.map((tag) => (
-          <span key={tag} className={styles.tag}>
-            {tag}
-          </span>
-        ))}
-      </div>
-
-      <div className={styles.meters}>
-        {meters.map((m) => (
-          <div key={m.label} className={styles.meter}>
-            <div className={styles.meterTop}>
-              <span>{m.label}</span>
-              <strong>{m.val} / 5</strong>
-            </div>
-            <div className={styles.meterTrack}>
-              <div className={styles.meterFill} style={{ width: `${m.val * 20}%` }} />
-            </div>
+      <div className={styles.summary}>
+        <dl className={styles.facts}>
+          <div className={styles.fact}>
+            <dt><AosagiText>料金</AosagiText></dt>
+            <dd
+              className={styles.admission}
+              aria-describedby={admissionNote ? "onsen-admission-note" : undefined}
+            >
+              <AdmissionPrice admission={onsen.admission} variant="detail" />
+            </dd>
           </div>
-        ))}
-      </div>
-
-      {showAiBlock && aiResult && (
-        <div className={styles.aiSection}>
-          <div className={styles.block}>
-            <h3 className={styles.sectionTitle}>AIのおすすめ理由</h3>
-            <p className={styles.reason}>{aiResult.reason}</p>
+          <div className={`${styles.fact} ${styles.hoursFact}`}>
+            <dt><AosagiText>営業時間</AosagiText></dt>
+            <dd><OperatingHours hours={onsen.hours} /></dd>
           </div>
-
-          <div className={styles.block}>
-            <h3 className={styles.sectionTitle}>おすすめの入り方</h3>
-            <ol className={styles.routine}>
-              {aiResult.routine.map((step, i) => (
-                <li key={i}>{step}</li>
+          <div className={styles.fact}>
+            <dt><AosagiText>泉質</AosagiText></dt>
+            <dd>
+              {(spring.name?.split("／") ?? ["泉質名は未確認"]).map((name) => (
+                <div key={name}><AosagiText>{name}</AosagiText></div>
               ))}
-            </ol>
+            </dd>
           </div>
-
-          <div className={styles.block}>
-            <h3 className={styles.sectionTitle}>湯上がりの立ち寄り候補</h3>
-            <p className={styles.combo}>{aiResult.afterCombo}</p>
-          </div>
+          {contact && (
+            <div className={styles.fact}>
+              <dt><AosagiText>電話番号</AosagiText></dt>
+              <dd>
+                <a className={styles.phoneNumber} href={contact.href}>{contact.number}</a>
+                {contact.label && <span className={styles.phoneLabel}>{contact.label}</span>}
+              </dd>
+            </div>
+          )}
+        </dl>
+        {admissionNote && (
+          <p className={styles.admissionNote} id="onsen-admission-note">{admissionNote}</p>
+        )}
+        <div className={styles.sources}>
+          {Array.from(sources, ([url, labels]) => (
+            <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+              <AosagiText>{`${labels.join("・")}の出典`}</AosagiText> <span aria-hidden="true">↗</span>
+            </a>
+          ))}
         </div>
+      </div>
+
+      {suggestion && (
+        <section className={styles.recommendation} aria-labelledby="onsen-recommendation-title">
+          <div className={styles.sectionHead}>
+            <h3 className={styles.sectionTitle} id="onsen-recommendation-title"><AosagiText>AIのおすすめ理由</AosagiText></h3>
+            <span className={styles.match}>一致度 <strong>{suggestion.matchScore}%</strong></span>
+          </div>
+          <p className={styles.copy}>{suggestion.reason}</p>
+
+          {suggestion.routine.length > 0 && (
+            <div className={styles.recommendationPart}>
+              <h4 className={styles.subsectionTitle}><AosagiText>おすすめの入り方</AosagiText></h4>
+              <ol className={styles.routine}>
+                {suggestion.routine.map((step, index) => <li key={index}>{step}</li>)}
+              </ol>
+            </div>
+          )}
+          {suggestion.afterCombo && (
+            <div className={styles.recommendationPart}>
+              <h4 className={styles.subsectionTitle}><AosagiText>湯上がりの立ち寄り候補</AosagiText></h4>
+              <p className={styles.copy}>{suggestion.afterCombo}</p>
+            </div>
+          )}
+        </section>
       )}
 
-      <div className={styles.block}>
-        <h3 className={styles.sectionTitle}>特徴メモ</h3>
-        <p className={styles.fact}>{onsen.maniacFact}</p>
-      </div>
+      {mobile && hasFeatures ? (
+        <details key={onsen.id} className={styles.more} open={sheetExpanded}>
+          <summary id="onsen-features-title" onClick={(event) => {
+            if (!onSheetExpandedChange) return;
+            if (sheetExpanded && expandedBySummary.current !== event.currentTarget) return;
 
-      <div className={styles.repoRow}>
-        <span className={styles.repoLabel}>今日の湯レポ</span>
-        <div className={styles.repoBtns}>
-          {REPORT_ITEMS.map((item) => {
-            const key = `${onsen.id}:${item.key}`;
-            const isVoted = votedKeys.has(key);
-            return (
-              <button
-                key={item.key}
-                type="button"
-                className={`${styles.repoBtn} ${isVoted ? styles.repoVoted : ""}`}
-                onClick={() => onVoteReport(onsen.id, item.key)}
-              >
-                {item.label} ({reports[item.key]})
-              </button>
-            );
-          })}
-        </div>
-      </div>
+            event.preventDefault();
+            expandedBySummary.current = sheetExpanded ? null : event.currentTarget;
+            onSheetExpandedChange(!sheetExpanded);
+          }}>
+            <AosagiText>温泉の特徴</AosagiText>
+          </summary>
+          {features}
+        </details>
+      ) : features}
 
       {runnerUpList.length > 0 && (
-        <div className={styles.runnerUps}>
-          <h3 className={styles.sectionTitle}>次点の候補</h3>
-          <div className={styles.runnerUpGrid}>
+        <section className={styles.section} aria-labelledby="onsen-alternatives-title">
+          <h3 className={styles.sectionTitle} id="onsen-alternatives-title"><AosagiText>次点の候補</AosagiText></h3>
+          <div className={styles.alternatives}>
             {runnerUpList.map(({ onsen: item, score }) => (
               <button
                 key={item.id}
                 type="button"
-                className={styles.runnerUpBtn}
+                className={styles.alternative}
                 onClick={() => onSelectOnsen(item.id)}
               >
-                <div className={styles.runnerUpTop}>
-                  <span>{item.name}</span>
-                  <span className={styles.runnerUpScore}>{score}%</span>
-                </div>
-                <span className={styles.runnerUpSub}>
-                  {item.area}・{item.subArea} ／ {item.price}
+                <span className={styles.alternativeBody}>
+                  <strong><AosagiText>{item.name}</AosagiText></strong>
+                  <span className={styles.alternativeMeta}>
+                    <span>{item.area}・{item.subArea}</span>
+                    <span><AdmissionPrice admission={item.admission} /></span>
+                  </span>
                 </span>
+                <span className={styles.alternativeScore} aria-label={`一致度 ${score}%`}>{score}%</span>
               </button>
             ))}
           </div>
-        </div>
+        </section>
       )}
     </section>
   );

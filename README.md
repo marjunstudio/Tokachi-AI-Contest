@@ -4,7 +4,7 @@
 
 ## ディレクトリ構成
 
-- `onsen/` — **とかちモール温泉ナビ**（Vite + React + TypeScript）
+- `onsen/` — **とかち湯めぐり**（Vite + React + TypeScript）
   - `onsen/SPEC.md` — 機能設計・UI方針の仕様書
   - `onsen/src/` — アプリケーション本体
 - `docs/` — イベント資料・調査メモ
@@ -42,6 +42,23 @@ npm run build
 ```
 
 ---
+
+## 温泉マップ
+
+施設マップは十勝19市町村で絞り込めます。北海道全体が見えるところまで縮小でき、十勝の外側は少し暗く表示します。地図の中心は十勝内に制限しています。施設の詳細にある Google マップのボタンからは、その施設を Google マップで開けます。
+
+境界表示は、国土交通省の[国土数値情報（行政区域データ）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html)を簡略化した [ricewin/simplify-japan-geojson](https://github.com/ricewin/simplify-japan-geojson)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）から、十勝19市町村を結合した外周を使っています。
+
+施設マップの背景をGoogle マップにして全施設のピンを表示する場合は、Maps JavaScript APIを有効にしたプロジェクトのブラウザ用キーを `onsen/.env.local` に設定してください。Google Cloudでキーの利用先を公開サイトとローカル開発用のURLに制限してください。
+
+```env
+VITE_GOOGLE_MAPS_API_KEY=
+VITE_GOOGLE_MAPS_MAP_ID=
+```
+
+`VITE_GOOGLE_MAPS_MAP_ID` を省略するとGoogleのテスト用マップIDを使います。キー未設定時は、施設マップに色を抑えた OpenStreetMap を表示します。
+
+掲載対象は公開案内で確認できる温泉施設です。温泉を使う足湯や季節限定の浴場も含め、利用区分と施設ごとの出典は詳細画面で確認できます。施設データは `onsen/src/data/onsenData.ts` と `onsen/src/data/onsenDirectory.ts` にあります。
 
 ## 3人チーム開発のルール（ブランチ運用・ファイル分担）
 

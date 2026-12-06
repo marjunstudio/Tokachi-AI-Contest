@@ -1,0 +1,76 @@
+interface OnsenContact {
+  number: string;
+  sourceUrl: string;
+  label?: string;
+}
+
+// 電話番号は施設IDで温泉マスターに対応させる。
+const contacts: Readonly<Partial<Record<string, OnsenContact>>> = {
+  asahiyu: { number: "0155-24-1933", sourceUrl: "https://www.city.obihiro.hokkaido.jp/_res/projects/default_project/_page_/001/004/916/r7koureisya.posuta..pdf#page=1" },
+  himawari: { number: "0155-48-4238", sourceUrl: "https://www.city.obihiro.hokkaido.jp/_res/projects/default_project/_page_/001/004/916/r7koureisya.posuta..pdf#page=1" },
+  tanukinosato: { number: "0155-21-2683", sourceUrl: "https://tokachibare.jp/post_spot/post_spot-12440/" },
+  roma: { number: "0155-22-0456", sourceUrl: "https://www.kita-no-sento.com/sento/1107-2/" },
+  suikoen: { number: "0155-23-4700", sourceUrl: "https://www.kita-no-sento.com/sento/1109-2/" },
+  konan: { number: "0155-23-7353", sourceUrl: "https://www.kita-no-sento.com/sento/1106-2/" },
+  yayoinoyu: { number: "0155-66-4126", sourceUrl: "https://yayoinoyu.com/facility/" },
+  hokkaidohotel: { number: "0155-21-0001", sourceUrl: "https://www.hokkaidohotel.co.jp/stay/hotspring.html" },
+  hounomai: { number: "0155-67-6880", sourceUrl: "https://www.hounomai.com/access", label: "温泉直通" },
+  yuyukan: { number: "0155-56-4321", sourceUrl: "https://www.makubetsu.co.jp/contact/" },
+  hananoyu: { number: "0155-56-2121", sourceUrl: "https://www.route-inn.co.jp/hananoyu-makubetsu/" },
+  boston: { number: "0155-23-7015", sourceUrl: "https://obikan.jp/post_spot/1345/" },
+  tomonoyu: { number: "0155-24-1238", sourceUrl: "https://www.kita-no-sento.com/sento/1103-2/" },
+  "superhotel-obihiro": { number: "0155-29-9000", sourceUrl: "https://www.superhotel.co.jp/s_hotels/obihiro/" },
+  jiyugaoka: { number: "0155-35-1126", sourceUrl: "https://www.kita-no-sento.com/sento/1110-2/" },
+  fukui: { number: "0155-25-1717", sourceUrl: "https://www.fukuihotel.co.jp/access/" },
+  gardens: { number: "0155-26-5555", sourceUrl: "https://www.gardenshotel.jp/inquiry/" },
+  cabin: { number: "0155-66-4205", sourceUrl: "https://cabin.kenhotels.com/obihiro/inquiry/" },
+  "routeinn-obihiro": { number: "050-1809-9746", sourceUrl: "https://www.route-inn.co.jp/hotel_list/hokkaido/index_hotel_id_68/" },
+  shirakaba: { number: "0155-36-2821", sourceUrl: "https://www.kita-no-sento.com/sento/1108-2/" },
+  midorigaoka: { number: "0155-22-6787", sourceUrl: "https://obikan.jp/post_spot/1346/" },
+  "dormy-obihiro": { number: "0155-21-5489", sourceUrl: "https://dormy-hotels.com/dormyinn/hotels/obihiro/access/" },
+  tokachigawa: { number: "0155-46-2447", sourceUrl: "https://tokachigawa.jp/contact.php" },
+  "tokachigawa-first": { number: "0155-46-2231", sourceUrl: "https://www.daiichihotel.com/toyotei/onsen/" },
+  daiheigen: { number: "0155-46-2121", sourceUrl: "https://tokachibare.jp/post_spot/post_spot-3818/" },
+  sasai: { number: "0155-46-2211", sourceUrl: "https://www.sasaihotel.com/inquiry/" },
+  sanyuan: { number: "0155-32-6211", sourceUrl: "https://www.daiichihotel.com/sanyoan/onsen/" },
+  kangetsuen: { number: "0155-46-2001", sourceUrl: "https://www.kangetsuen.com/access/" },
+  "fuji-tokachigawa": { number: "0155-46-2201", sourceUrl: "https://hokkaido-yado.net/i-list-detail/?type=tok" },
+  "tetora-tokachigawa": { number: "0155-46-2177", sourceUrl: "https://tokachigawa.e-tetora.com/contact/" },
+  denen: { number: "0155-46-2320", sourceUrl: "https://tokachigawa.jp/sp_detail.php?id=23" },
+  seijyakubow: { number: "0155-65-0805", sourceUrl: "https://seijyakubow.jp/contact/" },
+  marumigaoka: { number: "0155-31-6161", sourceUrl: "https://www.tokachigawa.net/data/doc/one-day_hot_spring2.pdf?2604=#page=1" },
+  "obihiro-resort": { number: "0155-42-2220", sourceUrl: "https://obihiro-resort.com/contact/" },
+  "hanac-footbath": { number: "0155-46-2447", sourceUrl: "https://www.town.otofuke.hokkaido.jp/calendar/7174.html", label: "十勝川温泉旅館協同組合" },
+  "shihoro-ryokufu": { number: "01564-5-3630", sourceUrl: "https://www.shihoro-spa.co.jp/" },
+  "kamishihoro-fureai": { number: "01564-2-4126", sourceUrl: "https://www.kamishihoro.jp/sp/fureaiplaza/00000049" },
+  nukabirakan: { number: "01564-4-2210", sourceUrl: "https://www.kamishihoro.jp/place/00000108" },
+  "nukabira-hotel": { number: "01564-4-2001", sourceUrl: "https://www.kamishihoro.jp/place/00000113" },
+  "nukabira-yumotokan": { number: "01564-4-2121", sourceUrl: "https://www.kamishihoro.jp/place/00000109" },
+  "nukabira-nakamuraya": { number: "01564-4-2311", sourceUrl: "https://kamishihoronavi.jp/single_spot/single_spot-299/" },
+  "kokoro-no-sato": { number: "01564-9-4169", sourceUrl: "https://www.kamishihoro.jp/place/00000115" },
+  sankoso: { number: "01564-4-2336", sourceUrl: "https://www.kamishihoro.jp/place/00000110" },
+  "nukabira-youth": { number: "01564-4-2004", sourceUrl: "https://www.kamishihoro.jp/place/00000114" },
+  morinofukurou: { number: "01564-4-2013", sourceUrl: "https://www.kamishihoro.jp/place/00000111" },
+  "horoka-kanoya": { number: "01564-4-2163", sourceUrl: "https://kamishihoronavi.jp/single_spot/single_spot-554/" },
+  fusui: { number: "0156-67-2211", sourceUrl: "https://www.hotelfusui.com/" },
+  kanno: { number: "050-1721-9098", sourceUrl: "https://www.tokachino.site/", label: "自動音声案内" },
+  shikanoyu: { number: "0156-66-1135", sourceUrl: "https://www.town.shikaoi.lg.jp/shisetsu/sangyo_kanko/camp2/", label: "鹿追町観光インフォメーションデスク" },
+  kotan: { number: "0156-69-8181", sourceUrl: "https://kotan.jp/activity/openairbath/", label: "然別湖ネイチャーセンター" },
+  tomuraushi: { number: "0156-65-3021", sourceUrl: "https://www.tomuraushionsen.com/" },
+  kuttari: { number: "0156-65-2141", sourceUrl: "https://www.lakeinn.jp/detail.php" },
+  "shintoku-ekimae": { number: "0156-64-4156", sourceUrl: "https://www.shintoku-town.jp/kurashi-tetuduki/chouei-yokujou/" },
+  wabi: { number: "0156-64-5837", sourceUrl: "https://shintoku-wabi.co.jp/spa/" },
+  sora: { number: "0155-67-5959", sourceUrl: "https://tokachi-airportspasora.com/pages/contact" },
+  sarabetsu: { number: "0155-53-3500", sourceUrl: "https://www.sarabetsu.jp/sightseeing/shisetsu/fukushinosato/" },
+  bansei: { number: "01558-7-8161", sourceUrl: "https://www.bansei-onsen.jp/access" },
+  "satsunai-garden": { number: "0155-55-4000", sourceUrl: "https://satsunai-g-onsen.sakura.ne.jp/access.html" },
+  naumann: { number: "01558-8-3111", sourceUrl: "https://hotel-arco.jp/contact/" },
+  meto: { number: "0156-26-2119", sourceUrl: "https://metouonsen.jp/contact/" },
+  ginganoyu: { number: "0156-28-3175", sourceUrl: "https://www.town.ashoro.hokkaido.jp/kanko/lodging/syukuhaku.html" },
+  rushin: { number: "015-576-4410", sourceUrl: "https://rushin.jp/" },
+};
+
+export function getOnsenContact(id: string) {
+  const contact = contacts[id];
+  return contact && { ...contact, href: `tel:${contact.number.replace(/-/g, "")}` };
+}

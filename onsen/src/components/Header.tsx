@@ -1,37 +1,80 @@
-import { WEATHER_PRESETS } from "../lib/weather";
-import type { WeatherContext, WeatherMode } from "../types/onsen";
+import { useRef } from "react";
+import brand from "../assets/aosagi/brand.png";
+import { AosagiHeading } from "./AosagiHeading";
+import { AosagiText } from "./AosagiText";
 import styles from "./Header.module.css";
 
+export const FONT_CHOICES = [
+  { id: "default", label: "標準" },
+  { id: "gothic", label: "ゴシック体" },
+  { id: "mincho", label: "明朝体" },
+  { id: "rounded", label: "丸ゴシック体" },
+  { id: "ryokan", label: "温泉旅館" },
+  { id: "aosagi", label: "あおさぎ" }
+] as const;
+
+export type FontChoice = (typeof FONT_CHOICES)[number]["id"];
+
 interface HeaderProps {
-  weather: WeatherContext;
-  onChangeWeather: (mode: WeatherMode) => void;
+  compact?: boolean;
+  font: FontChoice;
+  onChangeFont: (font: FontChoice) => void;
 }
 
-const MODES: WeatherMode[] = ["cold", "freeze", "snow"];
+export function Header({ compact = false, font, onChangeFont }: HeaderProps) {
+  const fontPicker = useRef<HTMLDetailsElement>(null);
 
-export function Header({ weather, onChangeWeather }: HeaderProps) {
+  function closeFontPicker() {
+    if (!fontPicker.current) return;
+    fontPicker.current.open = false;
+    fontPicker.current.querySelector("summary")?.focus();
+  }
+
   return (
-    <header className={styles.header}>
+    <header className={styles.header} data-compact={compact}>
       <div className={styles.inner}>
-        <h1 className={styles.title}>とかちモール温泉ナビ</h1>
+        <a className={styles.title} href="#top">
+          <img
+            className={styles.brandMark}
+            src={`${import.meta.env.BASE_URL}onsen-mark.png`}
+            width="28"
+            height="28"
+            alt=""
+          />
+          <img
+            className={styles.wordmark}
+            src={brand}
+            width="582"
+            height="87"
+            alt="とかち湯めぐり"
+          />
+        </a>
 
-        <div className={styles.weatherArea}>
-          <span className={styles.weatherNow}>
-            帯広・音更 <strong>{weather.temp}</strong>（{weather.desc}）
-          </span>
-          <div className={styles.modeGroup} role="group" aria-label="天気条件の切替">
-            {MODES.map((mode) => (
+        <details
+          className={styles.fontPicker}
+          ref={fontPicker}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && event.currentTarget.open) closeFontPicker();
+          }}
+        >
+          <summary className={styles.fontSummary} aria-label="書体を変更"><AosagiText>書体</AosagiText></summary>
+          <div className={styles.fontMenu} role="group" aria-label="アプリの書体">
+            {FONT_CHOICES.map(({ id, label }) => (
               <button
-                key={mode}
+                key={id}
                 type="button"
-                className={`${styles.modeBtn} ${weather.mode === mode ? styles.active : ""}`}
-                onClick={() => onChangeWeather(mode)}
+                aria-pressed={font === id}
+                data-font={id}
+                onClick={() => {
+                  onChangeFont(id);
+                  closeFontPicker();
+                }}
               >
-                {WEATHER_PRESETS[mode].label}
+                {id === "aosagi" ? <AosagiHeading name="menu" /> : label}
               </button>
             ))}
           </div>
-        </div>
+        </details>
       </div>
     </header>
   );

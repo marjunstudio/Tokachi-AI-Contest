@@ -1,30 +1,65 @@
 :root {
-  --bg: #f6f5f1;
-  --surface: #ffffff;
-  --surface-sub: #f0eee8;
-  --border: #dfdcd3;
-  --border-strong: #c7c2b6;
-  --text: #1c1b18;
-  --text-muted: #5f5b52;
-  --text-light: #878278;
+  --bg: #f7f4ee;
+  --surface: #fffefa;
+  --surface-sub: #eeebe3;
+  --border: #ded8cc;
+  --border-strong: #c9bfb0;
+  --text: #241f19;
+  --text-muted: #5f584e;
+  --text-light: #72695e;
   --accent: #9a5b13;
-  --accent-bg: #f9f1e6;
-  --accent-border: #d9b88c;
-  --radius-md: 10px;
-  --radius-sm: 6px;
+  --accent-bg: #f8efe2;
+  --accent-border: #d7b78b;
+  --radius-md: 12px;
+  --radius-sm: 7px;
+  --content-width: 1360px;
+  --page-gutter: clamp(14px, 3vw, 40px);
+  --header-height: 56px;
+  --font-gothic: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", system-ui, sans-serif;
+  --font-mincho: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  --font-body: var(--font-gothic);
+  --font-heading: var(--font-mincho);
+}
+
+[data-font="gothic"] {
+  --font-body: var(--font-gothic);
+  --font-heading: var(--font-body);
+}
+
+[data-font="mincho"],
+[data-font="aosagi"] {
+  --font-body: var(--font-mincho);
+  --font-heading: var(--font-body);
+}
+
+[data-font="rounded"] {
+  --font-body: "Hiragino Maru Gothic ProN", "Tsukushi A Round Gothic", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif;
+  --font-heading: var(--font-body);
+}
+
+[data-font="default"] {
+  --font-body: var(--font-gothic);
+  --font-heading: var(--font-mincho);
+}
+
+[data-font="ryokan"] {
+  --font-body: "Klee", "YuKyokasho", "YuKyokasho Yoko", var(--font-mincho);
+  --font-heading: var(--font-body);
 }
 
 * {
   box-sizing: border-box;
 }
 
-html,
+html {
+  scroll-padding-top: calc(var(--header-height) + 14px);
+}
+
 body {
   margin: 0;
-  padding: 0;
-  background-color: var(--bg);
+  background: var(--bg);
   color: var(--text);
-  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body);
   font-size: 14px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -40,4 +75,15 @@ select {
 
 a {
   color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --header-height: 54px;
+  }
 }

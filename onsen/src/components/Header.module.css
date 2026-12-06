@@ -1,73 +1,163 @@
 .header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background-color: var(--surface);
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 
 .inner {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 12px 20px;
+  width: min(100%, var(--content-width));
+  min-height: var(--header-height);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
 .title {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-}
-
-.weatherArea {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.weatherNow {
-  font-size: 12.5px;
-  color: var(--text-muted);
-}
-
-.weatherNow strong {
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-.modeGroup {
   display: inline-flex;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background-color: var(--bg);
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 36px;
 }
 
-.modeBtn {
-  border: 0;
-  background: transparent;
-  padding: 4px 10px;
-  font-size: 11.5px;
-  font-weight: 600;
+.brandMark {
+  flex: none;
+  width: 19px;
+  height: 19px;
+}
+
+.wordmark {
+  display: block;
+  width: clamp(73px, 13.3vw, 105px);
+  min-width: 0;
+  height: auto;
+}
+
+.fontPicker {
+  position: relative;
+  flex: none;
+}
+
+.fontSummary {
+  min-height: 40px;
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   color: var(--text-muted);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  list-style: none;
+}
+
+.fontSummary::-webkit-details-marker {
+  display: none;
+}
+
+.fontSummary:hover {
+  background: var(--surface-sub);
+}
+
+.fontPicker[open] .fontSummary {
+  border-color: var(--accent-border);
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.fontMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  gap: 4px;
+  width: 155px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgb(38 33 25 / 10%);
+}
+
+.fontMenu button {
+  font-family: var(--font-body);
+  min-height: 38px;
+  padding: 5px 9px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
-.modeBtn + .modeBtn {
-  border-left: 1px solid var(--border);
+.fontMenu button[data-font="ryokan"] {
+  font-family: var(--font-heading);
 }
 
-.modeBtn:hover {
-  color: var(--text);
+.fontMenu button:hover {
+  background: var(--surface-sub);
 }
 
-.active {
-  background-color: var(--accent-bg);
+.fontMenu button[aria-pressed="true"] {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
   color: var(--accent);
+  font-weight: 700;
+}
+
+.header[data-compact="true"] .inner {
+  gap: 6px;
+}
+
+.header[data-compact="true"] .brandMark {
+  width: 18px;
+  height: 18px;
+}
+
+.header[data-compact="true"] .fontSummary {
+  min-height: 35px;
+  padding-inline: 5px;
+}
+
+:global([data-mobile-map]) .header .brandMark {
+  width: 24px;
+  height: 24px;
+}
+
+:global([data-mobile-map]) .wordmark {
+  width: clamp(116px, 36vw, 148px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes fontMenuIn {
+    from {
+      opacity: 0;
+      translate: 0 -5px;
+      scale: 0.98;
+    }
+  }
+
+  .fontPicker[open] .fontMenu {
+    transform-origin: top right;
+    animation: fontMenuIn var(--motion-standard) var(--motion-out);
+  }
+
+  .fontSummary,
+  .fontMenu button {
+    transition:
+      scale var(--motion-quick) var(--motion-out),
+      background-color var(--motion-quick),
+      color var(--motion-quick),
+      border-color var(--motion-quick);
+  }
+
+  :is(.fontSummary, .fontMenu button):active {
+    scale: 0.96;
+  }
 }
