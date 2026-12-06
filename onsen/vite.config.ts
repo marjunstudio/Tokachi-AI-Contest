@@ -14,16 +14,16 @@ function suggestApiDevPlugin(env: Record<string, string>): Plugin {
     configureServer(server) {
       server.middlewares.use("/api/suggest", async (req, res) => {
         try {
-          const body = await readBody(req, 16_384);
+          const body = await readBody(req, 8_192); // 本番と同じ上限（SUGGEST_LIMITS.maxBodyBytes）
           if (body === null) {
             res.statusCode = 413;
             res.end();
             return;
           }
           const headers = new Headers();
-          for (const [key, value] of Object.entries(req.headers)) {
-            if (typeof value === "string") headers.set(key, value);
-          }
+          // 本文はすでに読み終えているので、中身の種類だけを渡す（長さや転送方式のヘッダーは渡さない）
+          const contentType = req.headers["content-type"];
+          if (typeof contentType === "string") headers.set("content-type", contentType);
           const method = req.method ?? "GET";
           const request = new Request("http://localhost/api/suggest", {
             method,

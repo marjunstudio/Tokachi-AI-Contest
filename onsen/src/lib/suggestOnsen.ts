@@ -80,6 +80,7 @@ const REASON_HIGHLIGHTS: Record<string, string> = {
 // サーバーの /api/suggest に「本音」と「候補の ID」だけを送り、Claude に選んでもらう。
 // API キーはサーバー側にだけ置く。通信の失敗・時間切れ・不正な答えのときは、
 // 下の簡易版（キーワードで点数をつける方法）に戻すので、画面は止まらない。
+// 別のドメインの API を指すと、ブラウザの CORS で止まる（API 側は同じ場所から呼ばれる前提で作っている）
 const SUGGEST_API_URL: string =
   (import.meta.env.VITE_SUGGEST_API_URL as string | undefined) || "/api/suggest";
 const SUGGEST_TIMEOUT_MS = 25_000;
@@ -102,6 +103,9 @@ async function requestAiSuggestion(
 ): Promise<AiSuggestionResult> {
   const text = query.trim();
   const byId = new Map(candidates.map((o) => [o.id, o]));
+  if (byId.size > SUGGEST_LIMITS.maxCandidates) {
+    console.warn(`[suggestOnsen] 候補が ${byId.size} 件あり、先頭の ${SUGGEST_LIMITS.maxCandidates} 件だけを AI に渡します`);
+  }
   const body: SuggestApiRequest = {
     query: text.slice(0, SUGGEST_LIMITS.maxQueryChars),
     candidateIds: [...byId.keys()].slice(0, SUGGEST_LIMITS.maxCandidates)

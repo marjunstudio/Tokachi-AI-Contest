@@ -11,7 +11,8 @@ export interface OnsenSource {
 
 export const staticOnsenSource: OnsenSource = {
   async getByIds(ids) {
-    const wanted = new Set(ids);
-    return TOKACHI_ONSEN_DATA.filter((o) => wanted.has(o.id));
+    // 画面側が絞り込み・並べ替えた順番を保つ
+    const byId = new Map(TOKACHI_ONSEN_DATA.map((o) => [o.id, o]));
+    return ids.flatMap((id) => byId.get(id) ?? []);
   }
 };

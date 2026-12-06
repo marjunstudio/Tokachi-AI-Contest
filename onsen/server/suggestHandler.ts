@@ -304,7 +304,10 @@ function clampScore(value: unknown): number {
 /** キーや利用者の文章をログに出さないよう、種類と状態コードだけを残す */
 function logUpstreamError(error: unknown) {
   if (error instanceof Anthropic.APIError) {
-    console.error(`[suggest] Anthropic API エラー: ${error.constructor.name} status=${error.status}`);
+    // error.message にキーは含まれない（原因を追えるように残す）
+    console.error(
+      `[suggest] Anthropic API エラー: ${error.constructor.name} status=${error.status} ${error.message.slice(0, 300)}`
+    );
   } else if (error instanceof Error) {
     console.error(`[suggest] AI 提案に失敗: ${error.name}: ${error.message.slice(0, 200)}`);
   } else {
