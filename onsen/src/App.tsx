@@ -9,6 +9,7 @@ import { OnsenDetail } from "./components/OnsenDetail";
 import { OnsenLoader } from "./components/OnsenLoader";
 import { SearchPanel } from "./components/SearchPanel";
 import { TokachiMap } from "./components/TokachiMap";
+import { readFavoriteIds, toggleFavoriteId, writeFavoriteIds } from "./lib/favorites";
 import { fetchOnsenList } from "./lib/onsenRepository";
 import { filterAndSortOnsen, suggestDialogue, suggestOnsen } from "./lib/suggestOnsen";
 import type {
@@ -51,6 +52,8 @@ export default function App() {
   const suppressSheetClick = useRef(false);
   const sheetPull = useRef<{ id: number; startX: number; startY: number }>();
   const [filter, setFilter] = useState(INITIAL_FILTER);
+  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(readFavoriteIds);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
 
   const [isSuggesting, setIsSuggesting] = useState(false);
   const [aiResult, setAiResult] = useState<AiSuggestionResult | null>(null);
@@ -113,14 +116,38 @@ export default function App() {
     };
   }, []);
 
+  function toggleFavorite(id: string) {
+    setFavoriteIds((previous) => {
+      const next = toggleFavoriteId(previous, id);
+      writeFavoriteIds(next);
+      return next;
+    });
+  }
+
+  function toggleFavoritesOnly() {
+    setFavoritesOnly((previous) => !previous);
+    listScrollTop.current = 0;
+    window.requestAnimationFrame(() => listPane.current?.scrollTo({ top: 0 }));
+  }
+
   const filteredOnsen = useMemo(
     () => filterAndSortOnsen(onsenList, filter),
     [onsenList, filter]
   );
 
+  const favoriteCount = useMemo(
+    () => onsenList.reduce((count, onsen) => count + (favoriteIds.has(onsen.id) ? 1 : 0), 0),
+    [onsenList, favoriteIds]
+  );
+
+  const displayedOnsen = useMemo(
+    () => (favoritesOnly ? filteredOnsen.filter((o) => favoriteIds.has(o.id)) : filteredOnsen),
+    [filteredOnsen, favoritesOnly, favoriteIds]
+  );
+
   const highlightedIds = useMemo(
-    () => new Set(filteredOnsen.map((o) => o.id)),
-    [filteredOnsen]
+    () => new Set(displayedOnsen.map((o) => o.id)),
+    [displayedOnsen]
   );
 
   const selectedOnsen = useMemo(
@@ -240,7 +267,10 @@ export default function App() {
   }
 
   function showChatRecommendation(result: AiSuggestionResult) {
-    if (!highlightedIds.has(result.primaryId)) setFilter(INITIAL_FILTER);
+    if (!highlightedIds.has(result.primaryId)) {
+      setFilter(INITIAL_FILTER);
+      setFavoritesOnly(false);
+    }
     setAiResult(result);
     revealOnsen(result.primaryId);
     if (mobileMap) {
@@ -484,13 +514,13 @@ export default function App() {
               <SearchPanel
                 compact
                 filter={filter}
-                results={filteredOnsen}
+                results={displayedOnsen}
                 selectedId={selectedId}
                 isSuggesting={isSuggesting}
                 onChangeFilter={handleChangeFilter}
                 onSelectOnsen={handleSearchSelection}
                 onShowResults={() => showFacilityList()}
-                onAskAiFromFiltered={() => showSuggestion("", filteredOnsen)}
+                onAskAiFromFiltered={() => showSuggestion("", displayedOnsen)}
               />
             </div>
           </section>
@@ -503,9 +533,14 @@ export default function App() {
             hidden={showSelectedDetail || showMobileChat}
           >
             <FacilityList
-              results={filteredOnsen}
+              results={displayedOnsen}
               selectedId={selectedId}
               onSelectOnsen={handleSearchSelection}
+              favoriteIds={favoriteIds}
+              favoriteCount={favoriteCount}
+              favoritesOnly={favoritesOnly}
+              onToggleFavorite={toggleFavorite}
+              onToggleFavoritesOnly={toggleFavoritesOnly}
               compact={showCompactList}
               resizeHandle={mobileMap && renderSheetHandle(
                 showCompactList ? "温泉一覧の高さを戻す" : isMobileSheetExpanded ? "温泉一覧を縮小" : "温泉一覧を拡大"
@@ -563,6 +598,8 @@ export default function App() {
                 allOnsen={onsenList}
                 aiResult={aiResult}
                 onSelectOnsen={handleSearchSelection}
+                isFavorite={favoriteIds.has(selectedOnsen.id)}
+                onToggleFavorite={() => toggleFavorite(selectedOnsen.id)}
                 mobile={mobileMap}
                 sheetExpanded={isMobileSheetExpanded}
                 onSheetExpandedChange={setIsMobileSheetExpanded}

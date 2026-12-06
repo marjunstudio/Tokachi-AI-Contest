@@ -15,6 +15,8 @@ interface OnsenDetailProps {
   allOnsen: Onsen[];
   aiResult: AiSuggestionResult | null;
   onSelectOnsen: (id: string) => void;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
   mobile?: boolean;
   sheetExpanded?: boolean;
   onSheetExpandedChange?: (expanded: boolean) => void;
@@ -27,6 +29,8 @@ export function OnsenDetail({
   allOnsen,
   aiResult,
   onSelectOnsen,
+  isFavorite = false,
+  onToggleFavorite,
   mobile = false,
   sheetExpanded = false,
   onSheetExpandedChange,
@@ -208,6 +212,33 @@ export function OnsenDetail({
             ))}
           </div>
         </section>
+      )}
+
+      {onToggleFavorite && (
+        <div className={styles.favoriteFooter}>
+          <button
+            type="button"
+            className={styles.favoriteButton}
+            aria-pressed={isFavorite}
+            aria-label={isFavorite ? `${onsen.name}をお気に入りから外す` : `${onsen.name}をお気に入りに追加`}
+            title={isFavorite ? "お気に入りから外す" : "お気に入りに追加"}
+            onClick={onToggleFavorite}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              aria-hidden="true"
+              fill={isFavorite ? "currentColor" : "none"}
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 20.5s-7.5-4.7-9.3-9C1.3 8.1 3.4 4.8 6.8 4.8c2 0 3.7 1.1 5.2 2.9 1.5-1.8 3.2-2.9 5.2-2.9 3.4 0 5.5 3.3 4.1 6.7-1.8 4.3-9.3 9-9.3 9z" />
+            </svg>
+          </button>
+        </div>
       )}
     </section>
   );
