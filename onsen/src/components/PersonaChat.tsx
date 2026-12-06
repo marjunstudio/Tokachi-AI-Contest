@@ -11,7 +11,6 @@ import { SUGGEST_LIMITS } from "../../server/suggestApiTypes";
 import type { AiDialogueResult } from "../lib/suggestOnsen";
 import type { AiSuggestionResult, Onsen } from "../types/onsen";
 import { AdmissionPrice } from "./AdmissionPrice";
-import { ChatVoiceInput } from "./ChatVoiceInput";
 import { OnsenLoader } from "./OnsenLoader";
 import styles from "./PersonaChat.module.css";
 
@@ -97,9 +96,9 @@ function Avatar({
   return <img className={className ?? styles.avatar} src={personaImageUrl(persona, expression)} alt="" />;
 }
 
-function ReplySkeleton() {
+function ReplySkeleton({ first = false }: { first?: boolean }) {
   return (
-    <div className={styles.reply} aria-hidden="true">
+    <div className={`${styles.reply} ${first ? styles.firstSkeleton : ""}`} aria-hidden="true">
       <span className={styles.skeletonAvatar} />
       <div className={`${styles.dialogueSpeech} ${styles.skeletonSpeech}`}>
         <span />
@@ -394,7 +393,7 @@ export function PersonaChat({ onsenList, onAsk, onShowOnsen, isSuggesting, visib
                     </div>
                   ))}
                   {hasNextLine ? (
-                    <ReplySkeleton />
+                    <ReplySkeleton first={shown === 0} />
                   ) : (
                     <div className={styles.dialogueVerdict}>
                       <strong className={styles.speaker}>{lines?.length ? "2人の結論" : "おすすめの温泉"}</strong>
@@ -439,7 +438,7 @@ export function PersonaChat({ onsenList, onAsk, onShowOnsen, isSuggesting, visib
           ) : (
             <div role="status">
               <span className={styles.srOnly}>{copy.pending}</span>
-              <ReplySkeleton />
+              <ReplySkeleton first />
             </div>
           )
         )}
@@ -460,9 +459,6 @@ export function PersonaChat({ onsenList, onAsk, onShowOnsen, isSuggesting, visib
           aria-label="ペルソナへのメッセージ"
           placeholder={dialogueMode ? "2人に聞きたいことを入力" : copy.placeholder}
         />
-        {visible && (
-          <ChatVoiceInput disabled={isBusy} onResult={(text) => setDraft(text.slice(0, SUGGEST_LIMITS.maxQueryChars))} />
-        )}
         <button type="submit" aria-label="送信" disabled={!draft.trim() || !canSend}>
           <span aria-hidden="true">↑</span>
         </button>
