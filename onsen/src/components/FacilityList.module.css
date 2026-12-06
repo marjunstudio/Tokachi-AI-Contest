@@ -260,6 +260,10 @@
   color: #256044;
 }
 
+.operatingStatus[data-status="closing-soon"] {
+  color: #ab4b08;
+}
+
 .operatingStatus:is([data-status="closed"], [data-status="temporary"]) {
   color: #a02a23;
 }
