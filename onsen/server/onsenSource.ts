@@ -1,10 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
-import { TOKACHI_ONSEN_DATA } from "../src/data/onsenData";
+import { TOKACHI_ONSEN_DATA } from "../src/data/onsenData.js";
 import {
   mapRowToOnsen,
   ONSEN_SELECT_COLUMNS,
   type OnsenRow
-} from "../src/lib/onsenMapper";
+} from "../src/lib/onsenMapper.js";
 import type { Onsen } from "../src/types/onsen";
 
 // サーバー側の施設データの取り出し口。

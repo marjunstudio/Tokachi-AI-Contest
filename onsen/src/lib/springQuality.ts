@@ -1,4 +1,4 @@
-import { ONSEN_SPRINGS } from "../data/onsenSprings";
+import { ONSEN_SPRINGS } from "../data/onsenSprings.js";
 
 const SPRING_TYPES = [
   ["単純温泉", "単純温泉"],

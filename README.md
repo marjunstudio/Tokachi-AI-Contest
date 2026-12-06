@@ -7,8 +7,10 @@
 - `onsen/` — **とかち湯めぐり**（Vite + React + TypeScript + Supabase + Claude API）
   - `onsen/SPEC.md` — 機能設計・UI方針の仕様書
   - `onsen/src/` — フロントエンド本体
-  - `onsen/server/` — AIソムリエ提案 API（`/api/suggest`）
+  - `onsen/api/` — Vercel Functions 用の API 入口（`/api/suggest`）
+  - `onsen/server/` — AIソムリエ提案 API の本体ロジック
   - `onsen/supabase/` — Supabase 用テーブル定義（`schema.sql`）・初期データ（`seed.sql`）
+  - `onsen/vercel.json` — Vercel デプロイ設定（Vite / Function タイムアウト）
 - `docs/` — イベント資料・調査メモ
 
 ---
@@ -45,6 +47,20 @@ npm run dev
 ```sh
 npm run build
 ```
+
+---
+
+## Vercel へのデプロイ手順
+
+GitHub リポジトリを Vercel にインポートするだけで、フロントエンドと `/api/suggest`（`onsen/api/suggest.ts`）をまとめて公開できます。
+
+1. Vercel のダッシュボードで **Add New... > Project** からこのリポジトリを選択する。
+2. **Root Directory** に `onsen` を指定する（Framework Preset は `Vite` が自動選択されます）。
+3. **Environment Variables** に必要な環境変数を登録する（詳細は `onsen/.env.example` を参照）。
+   - `ANTHROPIC_API_KEY`（AI ソムリエ提案を有効にする場合。未設定時は簡易提案にフォールバック）
+   - `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`（Supabase DB を使う場合。未設定時は静的データにフォールバック）
+   - `VITE_GOOGLE_MAPS_API_KEY` / `VITE_GOOGLE_MAPS_MAP_ID`（任意。未設定時は OpenStreetMap）
+4. **Deploy** を実行する。
 
 ---
 
