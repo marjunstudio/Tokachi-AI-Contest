@@ -39,6 +39,12 @@ export const ANSWER_EXPRESSIONS = [
   "smile", "confident", "caring", "troubled", "surprised", "sorry", "normal"
 ] as const satisfies readonly PersonaExpression[];
 
+export type AnswerExpression = (typeof ANSWER_EXPRESSIONS)[number];
+
+export function isAnswerExpression(value: unknown): value is AnswerExpression {
+  return typeof value === "string" && (ANSWER_EXPRESSIONS as readonly string[]).includes(value);
+}
+
 export function isPersonaExpression(value: unknown): value is PersonaExpression {
   return typeof value === "string" && (PERSONA_EXPRESSIONS as readonly string[]).includes(value);
 }
