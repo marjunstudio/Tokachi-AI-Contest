@@ -1,3 +1,5 @@
+import type { PersonaExpression } from "../../server/personaCatalog";
+
 export const TOKACHI_AREAS = [
   "帯広", "音更", "士幌", "上士幌", "鹿追", "新得", "清水", "芽室",
   "中札内", "更別", "大樹", "広尾", "幕別", "池田", "豊頃", "本別",
@@ -87,4 +89,11 @@ export interface AiSuggestionResult {
   routine: string[];
   afterCombo: string;
   queryUsed: string;
+  /**
+   * 理由文を話すときのキャラの表情（AI が選ぶ）。画像は personaImageUrl(ペルソナ, expression) で出せる。
+   * 省略されることもあるので、無いときは "smile" などで出す。考えている間の "thinking" は画面側で出す
+   */
+  expression?: PersonaExpression;
+  /** "ai" は AI の答え、"local" は AI が使えず簡易版（キーワードで点数をつける方法）に戻った答え */
+  source?: "ai" | "local";
 }

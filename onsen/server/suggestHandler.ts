@@ -3,7 +3,14 @@ import type { Onsen } from "../src/types/onsen";
 import type { OnsenSource } from "./onsenSource";
 import { formatAdmission } from "../src/lib/admission.js";
 import { getSpringQuality } from "../src/lib/springQuality.js";
-import { DEFAULT_PERSONA, isPersonaId, type PersonaId } from "./personaCatalog.js";
+import {
+  ANSWER_EXPRESSIONS,
+  DEFAULT_PERSONA,
+  isAnswerExpression,
+  isPersonaId,
+  type PersonaExpression,
+  type PersonaId
+} from "./personaCatalog.js";
 import { PERSONA_PROMPTS } from "./personaPrompts.js";
 import { describeNow, openStatusFor, type OpenStatus } from "./openStatus.js";
 import {
@@ -65,7 +72,15 @@ const BASE_RULES = `以下は、どの役柄でも共通の仕事と決まりで
 - reason: primaryId の施設をすすめる理由。利用者の要望と施設の特徴がどう合うかを、役柄の口調の日本語 2〜3 文（120〜200 字ほど）で書く。
   - 次点や、ほかの施設には触れない（次点は画面に別に表示される）。
   - toromi などの指標は数字や項目名で書かず、「とろみが強い」のように言葉で表す。
-  - 見出し・箇条書き・記号の装飾は使わない。`;
+  - 見出し・箇条書き・記号の装飾は使わない。
+- expression: 理由文を話すときの役柄の表情。上から順に見て、最初に当てはまるものを 1 つ選ぶ。
+  1. troubled: 温泉と関係ない質問や、要望に合う湯が見つからないとき
+  2. sorry: 今は営業時間外で、すぐには入れない湯をすすめるとき
+  3. caring: 疲れ・痛み・冷えなど、体や気持ちを気づかう本音のとき
+  4. surprised: 意外な要望・珍しい要望のとき
+  5. confident: matchScore が 85 以上で、自信をもってすすめるとき
+  6. smile: ふつうにおすすめするとき
+  7. normal: 上のどれにも当てはまらないとき`;
 
 export async function handleSuggestRequest(
   request: Request,
@@ -306,9 +321,10 @@ async function askClaude(
           additionalProperties: false
         }
       },
-      reason: { type: "string" }
+      reason: { type: "string" },
+      expression: { type: "string", enum: [...ANSWER_EXPRESSIONS] }
     },
-    required: ["primaryId", "matchScore", "runnerUps", "reason"],
+    required: ["primaryId", "matchScore", "runnerUps", "reason", "expression"],
     additionalProperties: false
   };
 
@@ -390,8 +406,16 @@ function sanitizeModelOutput(raw: unknown, allowedIds: Set<string>): SuggestApiR
     primaryId,
     matchScore: clampScore(out.matchScore),
     runnerUps,
-    reason: truncateAtSentence(reason, SUGGEST_LIMITS.maxReasonChars)
+    reason: truncateAtSentence(reason, SUGGEST_LIMITS.maxReasonChars),
+    expression: pickExpression(out.expression)
   };
+}
+
+/** 構造化出力で決まった表情しか来ないはずだが、念のため確かめる（外れたら記録して、ふつうの顔） */
+function pickExpression(value: unknown): PersonaExpression {
+  if (isAnswerExpression(value)) return value;
+  console.warn(`[suggest] AI の表情が決まった種類ではなかったので normal にします: ${String(value).slice(0, 30)}`);
+  return "normal";
 }
 
 /** 長すぎる理由文は、上限内の最後の「。」で切る（文の途中で切れないように） */
