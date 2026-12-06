@@ -49,6 +49,7 @@ CREATE TABLE onsens (
   is_morning boolean NOT NULL DEFAULT false,
   is_late_night boolean NOT NULL DEFAULT false,
   is_family_bath boolean NOT NULL DEFAULT false,
+  is_lodging boolean NOT NULL DEFAULT false,
 
   -- 配列カラム
   tags text[] NOT NULL DEFAULT '{}',

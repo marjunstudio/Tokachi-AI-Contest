@@ -50,6 +50,7 @@ export interface OnsenFlags {
   morning: boolean;
   lateNight: boolean;
   familyBath: boolean;
+  lodging: boolean;
 }
 
 export interface Onsen {

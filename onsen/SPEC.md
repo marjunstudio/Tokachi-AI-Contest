@@ -127,7 +127,8 @@ AIのハルシネーション（存在しない温泉や誤った営業時間の
   "flags": {
     "morning": true,
     "lateNight": false,
-    "familyBath": false
+    "familyBath": false,
+    "lodging": false
   },
   "tags": ["鮮度ガチ勢", "シャワーも源泉", "レトロ銭湯", "100%かけ流し"],
   "maniacFact": "加温・加水・循環なし。シャワーやカランから出るお湯まで全部モール源泉100%。",
