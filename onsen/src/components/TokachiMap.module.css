@@ -562,10 +562,6 @@
     top: var(--viewport-inset, 18px);
     right: var(--right-inset);
   }
-
-  .immersive .locationButton {
-    --location-button-size: 88px;
-  }
 }
 
 @media (max-width: 580px) {
