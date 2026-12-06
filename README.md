@@ -79,6 +79,8 @@ GitHub リポジトリを Vercel にインポートするだけで、フロン�
 
 施設マップは十勝19市町村で絞り込めます。北海道全体が見えるところまで縮小でき、十勝の外側は少し暗く表示します。地図の中心は十勝内に制限しています。施設の詳細にある Google マップのボタンからは、その施設を Google マップで開けます。
 
+施設は温泉マークで表示します。「現在地を表示」を押して位置情報を許可すると、十勝内の現在地に地図が移動し、青い点を表示します。スマホで現在地を試す場合は、HTTPSで開いてください。開発機の `localhost` でも利用できます。
+
 境界表示は、国土交通省の[国土数値情報（行政区域データ）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html)を簡略化した [ricewin/simplify-japan-geojson](https://github.com/ricewin/simplify-japan-geojson)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）から、十勝19市町村を結合した外周を使っています。
 
 施設マップの背景をGoogle マップにして全施設のピンを表示する場合は、Maps JavaScript APIを有効にしたプロジェクトのブラウザ用キーを `onsen/.env.local` に設定してください。Google Cloudでキーの利用先を公開サイトとローカル開発用のURLに制限してください。

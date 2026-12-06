@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent } fr
 import { TOKACHI_BORDER, TOKACHI_BORDER_SOURCE } from "../data/tokachiBorder";
 import { loadGoogleMaps, type GoogleMarker } from "../lib/googleMaps";
 import { clusterFacilities, clusterLabel, clusterZoom, type MapCluster } from "../lib/mapClusters";
-import { constrainToTokachi, facilityDetailZoom, HOKKAIDO_OVERVIEW_CENTER, hokkaidoOverviewZoom, OBIHIRO_INITIAL_VIEW, project, unproject } from "../lib/mapViewport";
+import { constrainToTokachi, CURRENT_LOCATION_ZOOM, facilityDetailZoom, HOKKAIDO_OVERVIEW_CENTER, hokkaidoOverviewZoom, OBIHIRO_INITIAL_VIEW, project, unproject } from "../lib/mapViewport";
 import type { LatLng, Onsen } from "../types/onsen";
 import { RegionalMap } from "./RegionalMap";
 import styles from "./TokachiMap.module.css";
@@ -31,6 +31,7 @@ interface PinMapProps {
   runnerUpIds: string[];
   onSelectOnsen: (id: string) => void;
   onMapExplore?: () => void;
+  currentLocation?: LatLng;
 }
 
 function sampleMapTouch(event: TouchEvent<HTMLElement>) {
@@ -54,7 +55,7 @@ const GOOGLE_MASK_OUTER: LatLng[] = [
 ];
 
 function GooglePinMap({
-  facilities, unfiltered, selected, runnerUpIds, onSelectOnsen, onMapExplore, onError, immersive
+  facilities, unfiltered, selected, runnerUpIds, onSelectOnsen, onMapExplore, currentLocation, onError, immersive
 }: PinMapProps & { onError: () => void; immersive: boolean }) {
   const stage = useRef<HTMLDivElement>(null);
   const markers = useRef<Array<{ marker: GoogleMarker; cluster: MapCluster }>>([]);
@@ -157,7 +158,7 @@ function GooglePinMap({
         map,
         position,
         title: grouped ? clusterLabel(count) : `${facility.name}（${facility.area}）`,
-        anchorTop: grouped ? "-50%" : undefined,
+        anchorTop: "-50%",
         gmpClickable: true
       });
       const dot = document.createElement("span");
@@ -225,6 +226,19 @@ function GooglePinMap({
   }, [engine, facilities, selected, unfiltered]);
 
   useEffect(() => {
+    if (!engine || !currentLocation) return;
+    const { library, map } = engine;
+    const marker = new library.AdvancedMarkerElement({
+      map, position: currentLocation, title: "現在地", anchorTop: "-50%", gmpClickable: false
+    });
+    const dot = document.createElement("span");
+    dot.className = styles.currentLocationDot;
+    marker.append(dot);
+    map.moveCamera({ center: currentLocation, zoom: CURRENT_LOCATION_ZOOM, tilt: 0, heading: 0 });
+    return () => { marker.map = null; };
+  }, [engine, currentLocation]);
+
+  useEffect(() => {
     for (const { marker, cluster } of markers.current) {
       const grouped = cluster.facilities.length > 1;
       const active = cluster.facilities.some(({ id }) => id === selected?.id);
@@ -256,6 +270,9 @@ export function TokachiMap({
   allOnsen, highlightedIds, selectedId, runnerUpIds, onSelectOnsen, onMapExplore, immersive = false, mobile = false
 }: TokachiMapProps) {
   const [googleFailed, setGoogleFailed] = useState(false);
+  const [currentLocation, setCurrentLocation] = useState<LatLng>();
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState("");
   const touchStart = useRef<ReturnType<typeof sampleMapTouch>>();
   const onGoogleError = useCallback(() => setGoogleFailed(true), []);
   const facilities = useMemo(
@@ -269,7 +286,7 @@ export function TokachiMap({
   );
   const showGooglePins = Boolean(MAP_KEY) && !googleFailed;
   const unfiltered = facilities.length === allOnsen.length;
-  const props = { facilities: mapFacilities, unfiltered, selected, runnerUpIds, onSelectOnsen, onMapExplore };
+  const props = { facilities: mapFacilities, unfiltered, selected, runnerUpIds, onSelectOnsen, onMapExplore, currentLocation };
   const selection = selected && (
     <div className={styles.selection} aria-live="polite">
       <span className={styles.selectionStatus}>選択中</span>
@@ -278,6 +295,34 @@ export function TokachiMap({
       <a className={styles.detailLink} href="#onsen-detail">詳細を見る</a>
     </div>
   );
+
+  function showCurrentLocation() {
+    if (!window.isSecureContext || !navigator.geolocation) {
+      setLocationError("現在地の表示には位置情報に対応したブラウザとHTTPS接続が必要です。");
+      return;
+    }
+
+    setLocationError("");
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      setLocating(false);
+      const location = { lat: coords.latitude, lng: coords.longitude };
+      const point = project(location);
+      const nearest = constrainToTokachi(point);
+      if (Math.hypot(nearest.x - point.x, nearest.y - point.y) > 1e-9) {
+        setCurrentLocation(undefined);
+        setLocationError("現在地は十勝の表示エリア外です。");
+        return;
+      }
+      setCurrentLocation(location);
+    }, (error) => {
+      setLocating(false);
+      const message = error.code === error.PERMISSION_DENIED
+        ? "現在地を表示するには、ブラウザで位置情報の利用を許可してください。"
+        : "現在地を取得できませんでした。もう一度お試しください。";
+      setLocationError(message);
+    }, { timeout: 10_000, maximumAge: 30_000 });
+  }
 
   function resetTouchStart(event: TouchEvent<HTMLElement>) {
     touchStart.current = onMapExplore ? sampleMapTouch(event) : undefined;
@@ -320,6 +365,26 @@ export function TokachiMap({
       ) : (
         <RegionalMap {...props} immersive={immersive} />
       )}
+      <div className={styles.locationControl}>
+        <button
+          type="button"
+          className={styles.locationButton}
+          onClick={showCurrentLocation}
+          disabled={locating}
+          aria-label="現在地を表示"
+          aria-busy={locating}
+          title="現在地を表示"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="7.5" />
+            <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+            <path d="M12 2v3m0 14v3M2 12h3m14 0h3" />
+          </svg>
+        </button>
+        <div role="status" className={styles.locationMessage}>
+          {locating ? "現在地を取得中…" : locationError}
+        </div>
+      </div>
       {!immersive && !mobile && selection && (
         <footer className={styles.mapFooter}>{selection}</footer>
       )}
