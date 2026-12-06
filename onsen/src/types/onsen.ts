@@ -27,8 +27,6 @@ export type Admission = AdmissionTerms & {
   note?: string;
 };
 
-export type WeatherMode = "cold" | "freeze" | "snow";
-
 export type SortKey = "default" | "toromi" | "sauna" | "mania";
 
 export type FilterFlagKey =
@@ -38,14 +36,6 @@ export type FilterFlagKey =
   | "morning"
   | "lateNight"
   | "familyBath";
-
-export interface WeatherContext {
-  mode: WeatherMode;
-  label: string;
-  temp: string;
-  desc: string;
-  advice: string;
-}
 
 export interface OnsenMeters {
   toromi: number; // 1-5
