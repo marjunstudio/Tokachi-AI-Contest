@@ -29,7 +29,23 @@ interface PersonaChatProps {
 type ChatMessage =
   | { kind: "prompt"; text: string }
   | { kind: "notice"; persona: PersonaInfo; expression: PersonaExpression; text: string }
-  | { kind: "recommendation"; persona: PersonaInfo; onsen: Onsen; result: AiDialogueResult; dialogueMode: boolean };
+  | { kind: "recommendation"; persona: PersonaInfo; onsen: Onsen; result: AiDialogueResult };
+
+type ChatHistories = Record<"solo" | "dialogue", ChatMessage[]>;
+const CHAT_HISTORY_KEY = "onsen-persona-chat-history-v1";
+const DIALOGUE_LINE_DELAY_MS = 1_500;
+
+function readChatHistories(): ChatHistories {
+  try {
+    const saved: Partial<ChatHistories> | null = JSON.parse(sessionStorage.getItem(CHAT_HISTORY_KEY) ?? "null");
+    return {
+      solo: Array.isArray(saved?.solo) ? saved.solo : [],
+      dialogue: Array.isArray(saved?.dialogue) ? saved.dialogue : []
+    };
+  } catch {
+    return { solo: [], dialogue: [] };
+  }
+}
 
 const PERSONA_CHAT_COPY = {
   sommelier: {
@@ -81,6 +97,18 @@ function Avatar({
   return <img className={className ?? styles.avatar} src={personaImageUrl(persona, expression)} alt="" />;
 }
 
+function ReplySkeleton() {
+  return (
+    <div className={styles.reply} aria-hidden="true">
+      <span className={styles.skeletonAvatar} />
+      <div className={`${styles.dialogueSpeech} ${styles.skeletonSpeech}`}>
+        <span />
+        <span />
+      </div>
+    </div>
+  );
+}
+
 function RecommendationCard({
   message, onShowOnsen
 }: {
@@ -107,14 +135,18 @@ export function PersonaChat({ onsenList, onAsk, onShowOnsen, isSuggesting, visib
   const [dialogueMode, setDialogueMode] = useState(false);
   const [selectedPair, setSelectedPair] = useState<PersonaInfo[]>();
   const [draft, setDraft] = useState("");
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [histories, setHistories] = useState(readChatHistories);
   const [isSending, setIsSending] = useState(false);
+  const [dialogueReveal, setDialogueReveal] = useState<{ message: ChatMessage; shown: number; total: number }>();
   const requestPending = useRef(false);
   const titleId = useId();
   const transcript = useRef<HTMLDivElement>(null);
   const composerInput = useRef<HTMLTextAreaElement>(null);
   const latestDialogue = useRef<HTMLDivElement>(null);
-  const isBusy = isSending || isSuggesting;
+  const mode = dialogueMode ? "dialogue" : "solo";
+  const messages = histories[mode];
+  const isRevealing = dialogueMode && dialogueReveal !== undefined && dialogueReveal.shown < dialogueReveal.total;
+  const isBusy = isSending || isSuggesting || isRevealing;
   const copy = PERSONA_CHAT_COPY[persona.id];
   const defaultPartner = PERSONAS.find((character) => character.id !== persona.id);
   const pair = selectedPair ?? (defaultPartner ? [persona, defaultPartner] : [persona]);
@@ -126,14 +158,31 @@ export function PersonaChat({ onsenList, onAsk, onShowOnsen, isSuggesting, visib
   const visibleSuggestions = mobile ? suggestions.slice(0, 2) : suggestions;
 
   useEffect(() => {
+    try {
+      sessionStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(histories));
+    } catch {
+      // The chat stays usable when browser storage is unavailable.
+    }
+  }, [histories]);
+
+  useEffect(() => {
+    if (!visible || !isRevealing || !dialogueReveal) return;
+    const timer = window.setTimeout(() => {
+      setDialogueReveal({ ...dialogueReveal, shown: dialogueReveal.shown + 1 });
+    }, DIALOGUE_LINE_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [dialogueReveal, isRevealing, visible]);
+
+  useEffect(() => {
     const viewport = transcript.current;
     if (!visible || !viewport) return;
 
-    const dialogue = latestDialogue.current;
+    const dialogue = dialogueMode && dialogueReveal?.message === messages[messages.length - 1]
+      ? null : latestDialogue.current;
     viewport.scrollTop = dialogue
       ? viewport.scrollTop + dialogue.getBoundingClientRect().top - viewport.getBoundingClientRect().top - 8
       : viewport.scrollHeight;
-  }, [messages, isSending, visible]);
+  }, [dialogueMode, dialogueReveal, messages, isSending, visible]);
 
   useEffect(() => {
     const input = composerInput.current;
@@ -206,14 +255,17 @@ export function PersonaChat({ onsenList, onAsk, onShowOnsen, isSuggesting, visib
 
     requestPending.current = true;
     setIsSending(true);
-    setMessages((history) => [...history, { kind: "prompt", text: prompt }]);
+    function appendMessage(message: ChatMessage) {
+      setHistories((current) => ({ ...current, [mode]: [...current[mode], message] }));
+    }
+    appendMessage({ kind: "prompt", text: prompt });
 
     let reply: ChatMessage;
     try {
       const result = await onAsk(request, participants);
       const onsen = result && onsenList.find((facility) => facility.id === result.primaryId);
       reply = onsen && result
-        ? { kind: "recommendation", persona: first, onsen, result, dialogueMode }
+        ? { kind: "recommendation", persona: first, onsen, result }
         : {
             kind: "notice", persona: first, expression: "troubled",
             text: "条件に合う日帰り温泉が見つかりませんでした。希望するエリアや条件を変えてみてください。"
@@ -225,7 +277,10 @@ export function PersonaChat({ onsenList, onAsk, onShowOnsen, isSuggesting, visib
       };
     }
 
-    setMessages((history) => [...history, reply]);
+    if (dialogueMode && reply.kind === "recommendation" && reply.result.dialogue?.length) {
+      setDialogueReveal({ message: reply, shown: 0, total: reply.result.dialogue.length });
+    }
+    appendMessage(reply);
     requestPending.current = false;
     setIsSending(false);
   }
@@ -317,14 +372,17 @@ export function PersonaChat({ onsenList, onAsk, onShowOnsen, isSuggesting, visib
               );
             }
 
-            if (message.kind === "recommendation" && message.dialogueMode) {
+            if (message.kind === "recommendation" && dialogueMode) {
+              const shown = dialogueReveal?.message === message ? dialogueReveal.shown : undefined;
+              const lines = message.result.dialogue;
+              const hasNextLine = shown !== undefined && shown < (lines?.length ?? 0);
               return (
                 <div
                   key={index}
                   className={styles.transcript}
                   ref={message.result.dialogue && index === messages.length - 1 ? latestDialogue : undefined}
                 >
-                  {message.result.dialogue?.map((line, lineIndex) => (
+                  {lines?.slice(0, shown).map((line, lineIndex) => (
                     <div key={lineIndex} className={styles.reply}>
                       <Avatar persona={line.persona} expression={line.expression} />
                       <div className={`${styles.replyBody} ${styles.dialogueSpeech}`}>
@@ -335,12 +393,16 @@ export function PersonaChat({ onsenList, onAsk, onShowOnsen, isSuggesting, visib
                       </div>
                     </div>
                   ))}
-                  <div className={styles.dialogueVerdict}>
-                    <strong className={styles.speaker}>{message.result.dialogue ? "2人の結論" : "おすすめの温泉"}</strong>
-                    {message.result.source === "local" && <p>対談を取得できなかったため、簡易提案を表示しています。</p>}
-                    <p>{message.result.reason}</p>
-                    <RecommendationCard message={message} onShowOnsen={onShowOnsen} />
-                  </div>
+                  {hasNextLine ? (
+                    <ReplySkeleton />
+                  ) : (
+                    <div className={styles.dialogueVerdict}>
+                      <strong className={styles.speaker}>{lines?.length ? "2人の結論" : "おすすめの温泉"}</strong>
+                      {message.result.source === "local" && <p>対談を取得できなかったため、簡易提案を表示しています。</p>}
+                      <p>{message.result.reason}</p>
+                      <RecommendationCard message={message} onShowOnsen={onShowOnsen} />
+                    </div>
+                  )}
                 </div>
               );
             }
@@ -361,20 +423,25 @@ export function PersonaChat({ onsenList, onAsk, onShowOnsen, isSuggesting, visib
           })}
         </div>
         {isSending && (
-          <div className={dialogueMode ? `${styles.reply} ${styles.dialogueReply}` : styles.reply} role="status">
-            {dialogueMode ? (
+          dialogueMode ? (
+            <div className={`${styles.reply} ${styles.dialogueReply}`} role="status">
               <div className={styles.dialogueWaiting}>
                 {speakers.map(({ id }) => <Avatar key={id} persona={id} expression="thinking" />)}
               </div>
-            ) : <Avatar persona={persona.id} expression="thinking" />}
-            <div className={styles.replyBody}>
-              <strong className={styles.speaker}>{dialogueMode ? "対談中" : persona.label}</strong>
-              <p className={styles.pending}>
-                <OnsenLoader size="sm" />
-                <span>{dialogueMode ? "2人でおすすめの温泉を選んでいます" : copy.pending}</span>
-              </p>
+              <div className={styles.replyBody}>
+                <strong className={styles.speaker}>対談中</strong>
+                <p className={styles.pending}>
+                  <OnsenLoader size="sm" />
+                  <span>2人でおすすめの温泉を選んでいます</span>
+                </p>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div role="status">
+              <span className={styles.srOnly}>{copy.pending}</span>
+              <ReplySkeleton />
+            </div>
+          )
         )}
       </div>
 

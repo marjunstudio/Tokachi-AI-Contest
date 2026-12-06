@@ -149,11 +149,14 @@
   transform: rotate(45deg);
 }
 
-.shareStatus:not(:empty) {
+.shareStatus {
   position: absolute;
   top: calc(100% + 7px);
   right: 0;
   z-index: 1;
+}
+
+.shareStatus:not(:empty) {
   width: max-content;
   max-width: min(235px, 60vw);
   padding: 6px 10px;

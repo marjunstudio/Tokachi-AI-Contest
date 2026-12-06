@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { getOnsenOperatingStatus, getOperatingClock, type OperatingStatus } from "../lib/onsenOperatingStatus";
+import { getOnsenOperatingDisplayStatus, getOperatingClock, type OperatingDisplayStatus } from "../lib/onsenOperatingStatus";
 import { getSpringQuality } from "../lib/springQuality";
 import type { Onsen } from "../types/onsen";
 import { AdmissionPrice } from "./AdmissionPrice";
@@ -22,8 +22,9 @@ interface FacilityRowsProps extends FacilityListProps {
   favoriteCount?: number;
 }
 
-const statusLabels: Record<OperatingStatus, string> = {
+const statusLabels: Record<OperatingDisplayStatus, string> = {
   open: "現在営業中",
+  "closing-soon": "まもなく営業終了",
   closed: "営業時間外",
   temporary: "臨時閉業",
   unknown: "営業状況は要確認"
@@ -76,7 +77,7 @@ export function FacilityRows({
       {results.map((onsen) => {
         const { tags: springTags } = getSpringQuality(onsen.id);
         const tags = [...new Set([...springTags, ...onsen.tags])].slice(0, 2);
-        const status = getOnsenOperatingStatus(onsen, clock);
+        const status = getOnsenOperatingDisplayStatus(onsen, clock);
         const isSelected = onsen.id === selectedId;
         const isFavorite = favoriteIds?.has(onsen.id) ?? false;
         return (
@@ -95,7 +96,7 @@ export function FacilityRows({
                 </span>
                 <span className={styles.operatingStatus} data-status={status}>
                   <AosagiText>{statusLabels[status]}</AosagiText>
-                  {status === "open" && onsen.access === "宿泊者向け" && <AosagiText>（宿泊者専用）</AosagiText>}
+                  {(status === "open" || status === "closing-soon") && onsen.access === "宿泊者向け" && <AosagiText>（宿泊者専用）</AosagiText>}
                 </span>
               </span>
               <span className={styles.meta}>

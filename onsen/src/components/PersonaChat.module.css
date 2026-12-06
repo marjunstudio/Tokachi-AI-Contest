@@ -253,6 +253,27 @@
   white-space: pre-wrap;
 }
 
+.skeletonAvatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.skeletonSpeech {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+}
+
+.skeletonSpeech span {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--border-strong);
+}
+
 .dialogueVerdict {
   min-width: 0;
   padding: 9px 10px 10px;
@@ -496,6 +517,15 @@
   .reply {
     animation: arriveMessage var(--motion-standard, 220ms) var(--motion-out, ease-out) both;
   }
+
+  .skeletonAvatar,
+  .skeletonSpeech span {
+    animation: dialogueSkeletonPulse 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes dialogueSkeletonPulse {
+  to { opacity: 0.5; }
 }
 
 @keyframes arriveMessage {
