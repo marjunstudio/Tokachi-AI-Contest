@@ -293,7 +293,10 @@ async function suggestOnsenLocally(params: {
     }
     score += (o.meters?.mania ?? 0) * 1.4 + (o.meters?.toromi ?? 0) * 1.1;
     // 現在地があれば、近い湯を少し上げる（0km で +8、32km 以上は 0）
-    if (origin) score += Math.max(0, 8 - distanceKm(origin, o.coords) / 4);
+    if (origin) {
+      const d = distanceKm(origin, o.coords);
+      if (Number.isFinite(d)) score += Math.max(0, 8 - d / 4); // 座標が壊れた施設は足さない
+    }
 
     return { onsen: o, score: Math.min(99, Math.round(score)) };
   });
