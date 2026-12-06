@@ -1,4 +1,10 @@
+import { createClient } from "@supabase/supabase-js";
 import { TOKACHI_ONSEN_DATA } from "../src/data/onsenData";
+import {
+  mapRowToOnsen,
+  ONSEN_SELECT_COLUMNS,
+  type OnsenRow
+} from "../src/lib/onsenMapper";
 import type { Onsen } from "../src/types/onsen";
 
 // サーバー側の施設データの取り出し口。
@@ -16,3 +22,42 @@ export const staticOnsenSource: OnsenSource = {
     return ids.flatMap((id) => byId.get(id) ?? []);
   }
 };
+
+export function createSupabaseOnsenSource(config: {
+  url: string;
+  anonKey: string;
+}): OnsenSource {
+  const client = createClient(config.url, config.anonKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false
+    }
+  });
+
+  return {
+    async getByIds(ids) {
+      if (ids.length === 0) return [];
+
+      const { data, error } = await client
+        .from("onsens")
+        .select(ONSEN_SELECT_COLUMNS)
+        .in("slug", ids);
+
+      if (error || !data || data.length === 0) {
+        console.warn(
+          "[suggest] Supabase からの候補施設取得に失敗したため静的データを使用します:",
+          error?.message ?? "empty"
+        );
+        return staticOnsenSource.getByIds(ids);
+      }
+
+      const byId = new Map(
+        (data as unknown as OnsenRow[]).map((row) => {
+          const onsen = mapRowToOnsen(row);
+          return [onsen.id, onsen] as const;
+        })
+      );
+      return ids.flatMap((id) => byId.get(id) ?? []);
+    }
+  };
+}
