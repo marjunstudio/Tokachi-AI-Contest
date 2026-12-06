@@ -137,9 +137,13 @@ AIのハルシネーション（存在しない温泉や誤った営業時間の
 ```
 
 ### 5.2 AI提案インターフェースの分離
-- 画面側は `onsen/src/lib/suggestOnsen.ts` の `suggestOnsen` 関数から `/api/suggest` へ `query` と `candidateIds` のみを送信する。
-- サーバー側（`onsen/server/suggestHandler.ts`）は `candidateIds` に対応する施設情報を Supabase DB（未設定・失敗時は静的データ）から直接引き直し、Anthropic Claude API（既定: `claude-haiku-5-5`）の構造化出力で `primaryId`・`matchScore`・`runnerUps`・`reason` を返却する。
-- `ANTHROPIC_API_KEY` 未設定時や通信失敗時は画面側の簡易スコア提案へ自動でフォールバックする。
+- 画面側は `onsen/src/lib/suggestOnsen.ts` の `suggestOnsen` 関数から `/api/suggest` へ `query`・`candidateIds`・`persona`（省略可）のみを送信する。
+- サーバー側（`onsen/server/suggestHandler.ts`）は `candidateIds` に対応する施設情報を Supabase DB（未設定・失敗時は静的データ）から直接引き直し、Anthropic Claude API（既定: `claude-haiku-5-5`）の構造化出力で `primaryId`・`matchScore`・`runnerUps`・`reason`・`expression` を返却する。
+- **ペルソナ**（`onsen/server/personaCatalog.ts`）: `sommelier`（温泉ソムリエ・既定）/ `joren`（銭湯の常連おやじ）/ `saunner`（サウナー）/ `guide`（観光案内のお姉さん）/ `toji`（湯治の先生）。口調と、要望に同じくらい合う候補で迷ったときの決め手が変わる。
+- **表情**（`expression`）: 理由文を話すときのキャラの表情を AI が選ぶ（`smile` / `confident` / `caring` / `troubled` / `surprised` / `sorry` / `normal`）。考えている間の `thinking` は画面側で出す。画像は `personaImageUrl(ペルソナ, 表情)`（`onsen/public/personas/`）。
+- **営業時間**: 営業判定は画面と同じ `getOnsenOperatingStatus` を使う。行く時間の言葉（明日・朝風呂・今夜など）が無ければ「今から日帰りで行く」とみなし、営業中の日帰り入浴の施設を中心に候補を渡す。どこも営業時間外なら、次に開くのが早い湯を「次は○時から」と添えて提案する（0件にはしない）。泊まりの相談では日帰りの営業状況は使わない。
+- `AiSuggestionResult` の `source` は、AI の答えなら `"ai"`、簡易提案なら `"local"`。
+- `ANTHROPIC_API_KEY` 未設定時や通信失敗時は画面側の簡易スコア提案へ自動でフォールバックする（`source: "local"`、`expression: "normal"`）。
 
 ---
 
