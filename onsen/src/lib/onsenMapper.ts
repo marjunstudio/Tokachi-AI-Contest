@@ -4,7 +4,7 @@ import {
   type AreaName,
   type BathAccess,
   type Onsen
-} from "../types/onsen";
+} from "../types/onsen.js";
 
 // フロントエンド（onsenRepository.ts）とサーバー側（server/onsenSource.ts）で
 // 共通利用する Supabase 行型・SELECT 句・マッピング関数。

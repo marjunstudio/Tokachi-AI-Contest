@@ -1,4 +1,4 @@
-import { DIRECTORY_ONSEN } from "./onsenDirectory";
+import { DIRECTORY_ONSEN } from "./onsenDirectory.js";
 import type { Onsen } from "../types/onsen";
 
 // Aさん担当: 十勝モール温泉マスターデータ
