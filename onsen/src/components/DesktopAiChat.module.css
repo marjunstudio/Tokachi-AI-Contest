@@ -146,22 +146,14 @@
 }
 
 .pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-top: 6px;
 }
 
-.activityDots {
-  display: inline-flex;
-  gap: 3px;
-  margin-inline-start: 5px;
+.pendingIcon {
   color: var(--accent);
-  vertical-align: 0.1em;
-}
-
-.activityDots span {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
 }
 
 .composer {
@@ -240,18 +232,6 @@
     animation: arriveMessage var(--motion-quick, 130ms) var(--motion-out, ease-out) both;
   }
 
-  .activityDots span {
-    animation: waitingDot 900ms ease-in-out 5;
-  }
-
-  .activityDots span:nth-child(2) {
-    animation-delay: 100ms;
-  }
-
-  .activityDots span:nth-child(3) {
-    animation-delay: 200ms;
-  }
-
   .panel button {
     transition:
       color var(--motion-quick, 130ms) ease-out,
@@ -269,12 +249,5 @@
   from {
     opacity: 0;
     transform: translateX(var(--message-offset, 0px)) scale(0.98);
-  }
-}
-
-@keyframes waitingDot {
-  50% {
-    opacity: 0.45;
-    transform: translateY(-2px);
   }
 }

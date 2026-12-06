@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { AiSuggestionResult, Onsen } from "../types/onsen";
 import { AdmissionPrice } from "./AdmissionPrice";
 import { AosagiText } from "./AosagiText";
+import { OnsenLoader } from "./OnsenLoader";
 import styles from "./DesktopAiChat.module.css";
 
 interface DesktopAiChatProps {
@@ -129,10 +130,8 @@ export function DesktopAiChat({
         </div>
         {isSending && (
           <p className={styles.pending} role="status">
+            <OnsenLoader size="sm" className={styles.pendingIcon} />
             <AosagiText>温泉を探しています</AosagiText>
-            <span className={styles.activityDots} aria-hidden="true">
-              <span /><span /><span />
-            </span>
           </p>
         )}
       </div>
