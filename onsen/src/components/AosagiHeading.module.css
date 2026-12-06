@@ -22,6 +22,11 @@
   vertical-align: -0.12em;
 }
 
+:global([data-font="aosagi"]) .image,
+.label {
+  filter: drop-shadow(0.25px 0 0 currentColor) drop-shadow(-0.25px 0 0 currentColor);
+}
+
 .labelImage {
   width: auto;
   height: auto;

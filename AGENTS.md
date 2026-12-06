@@ -43,7 +43,7 @@ npm --prefix onsen run build
   - `onsen/supabase/`（DB スキーマ・シード SQL）
 - **検索・AI相談UI担当**:
   - `onsen/src/components/SearchPanel.tsx` / `.module.css`
-  - `onsen/src/components/AiConsultPanel.tsx` / `.module.css`
+  - `onsen/src/components/PersonaChat.tsx` / `.module.css` / `ChatVoiceInput.tsx`
 - **地図・詳細UI担当**:
   - `onsen/src/components/TokachiMap.tsx` / `.module.css`
   - `onsen/src/components/OnsenDetail.tsx` / `.module.css`

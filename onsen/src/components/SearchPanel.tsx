@@ -182,7 +182,7 @@ export function SearchPanel({
               onSelectOnsen(results[0].id);
             }}
             aria-keyshortcuts={floating ? "Meta+K Control+K" : undefined}
-            placeholder={floating ? "施設名・泉質・特徴で検索" : "施設名・泉質・特徴"}
+            placeholder="施設名・特徴で検索"
           />
           {floating && (
             <>
