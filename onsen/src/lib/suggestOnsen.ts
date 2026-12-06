@@ -114,7 +114,7 @@ export async function suggestOnsen(params: {
 
 /**
  * ペルソナ 2 人の対談で 1 湯を決める（画面から呼ぶ入口）。
- * 2 人が 2〜3 言ずつ話し、最後に 2 人で 1 湯に決める。会話は結果の dialogue（4〜6 行）に入る。
+ * 2 人が 2〜3 言ずつ話し、最後に 2 人で 1 湯に決める。会話は結果の dialogue（ふつう 4〜6 行、多くて 8 行）に入る。
  * - personas は一覧（PERSONAS）にある別々の 2 人。1 人目から話し始める
  * - 2 人が正しくなければ（同じ人・知らない ID）、1 人目（使えなければ標準のソムリエ）のふつうの提案を返す（dialogue なし）
  * - AI が使えないときは簡易版（source: "local"、dialogue なし）
@@ -155,8 +155,11 @@ async function requestAiSuggestion(
   const body: SuggestApiRequest = {
     query: text.slice(0, SUGGEST_LIMITS.maxQueryChars),
     candidateIds: [...byId.keys()].slice(0, SUGGEST_LIMITS.maxCandidates),
-    ...(persona ? { persona } : {}),
-    ...(dialoguePersonas ? { dialogue: { personas: dialoguePersonas } } : {})
+    ...(dialoguePersonas
+      ? { dialogue: { personas: dialoguePersonas } }
+      : persona
+        ? { persona }
+        : {})
   };
 
   const controller = new AbortController();
@@ -217,9 +220,16 @@ function readDialogue(
   value: unknown,
   personas: [PersonaId, PersonaId]
 ): DialogueLine[] | undefined {
-  if (!Array.isArray(value) || value.length < SUGGEST_LIMITS.minDialogueLines) return undefined;
+  // サーバーと同じ決まり（4〜8 行・1 人 2 回以上・1 行の長さ）で確かめる。途中で切ると合意の行が消えるので、切らずに断る
+  if (
+    !Array.isArray(value) ||
+    value.length < SUGGEST_LIMITS.minDialogueLines ||
+    value.length > SUGGEST_LIMITS.maxDialogueLines
+  ) {
+    return undefined;
+  }
   const lines: DialogueLine[] = [];
-  for (const item of value.slice(0, SUGGEST_LIMITS.maxDialogueLines)) {
+  for (const item of value) {
     if (typeof item !== "object" || item === null) return undefined;
     const { persona, text, expression } = item as Record<string, unknown>;
     const speaker = personas.find((id) => id === persona);
@@ -227,10 +237,11 @@ function readDialogue(
     if (typeof text !== "string" || !text.trim()) return undefined;
     lines.push({
       persona: speaker,
-      text: text.trim(),
+      text: text.trim().slice(0, SUGGEST_LIMITS.maxDialogueLineChars),
       expression: isAnswerExpression(expression) ? expression : "normal"
     });
   }
+  if (personas.some((id) => lines.filter((l) => l.persona === id).length < 2)) return undefined;
   return lines;
 }
 

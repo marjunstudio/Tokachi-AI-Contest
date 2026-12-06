@@ -10,7 +10,7 @@ export interface SuggestApiRequest {
   /** 省略時は標準の「温泉ソムリエ」 */
   persona?: PersonaId;
   /**
-   * 付けると「ペルソナ 2 人の対談」にする（persona は使わない）。
+   * 付けると「ペルソナ 2 人の対談」にする（persona は送らない。送られても無視する）。
    * personas は一覧にある別々の 2 人で、1 人目から話し始める。
    */
   dialogue?: { personas: [PersonaId, PersonaId] };
@@ -33,7 +33,10 @@ export interface SuggestApiResponse {
   reason: string;
   /** 理由文を話すときの表情（AI が ANSWER_EXPRESSIONS から選ぶ） */
   expression: PersonaExpression;
-  /** 対談を頼んだときだけ付く（4〜6 行。2 人が交互に話し、最後に primaryId の 1 湯で合意する） */
+  /**
+   * 対談を頼んだときだけ付く（ふつう 4〜6 行、多くて 8 行。1 人 2 回以上）。
+   * 「1 人目から話し始め、交互に話し、最後に primaryId の 1 湯で合意する」は AI への指示で、コードでは確かめていない
+   */
   dialogue?: DialogueLine[];
 }
 
@@ -44,9 +47,12 @@ export const SUGGEST_LIMITS = {
   maxCandidates: 100, // 十勝全域の施設一覧（2026-12-06 時点で 62 件）を全部渡せるように
   maxReasonChars: 400,
   maxRunnerUps: 2,
-  /** 対談の行数（2 人が 2〜3 言ずつ） */
+  /**
+   * 対談の行数。AI には 4〜6 行（2 人が 2〜3 言ずつ）と頼むが、少し長いだけの会話を捨てないよう、受け取るのは 8 行まで
+   * （途中で切ると最後の合意の行が消えるので、切らずに全体を使う）
+   */
   minDialogueLines: 4,
-  maxDialogueLines: 6,
+  maxDialogueLines: 8,
   /** 対談の 1 行の長さの上限（指示は 40〜90 字ほど） */
   maxDialogueLineChars: 150
 } as const;

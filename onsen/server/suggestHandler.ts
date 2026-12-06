@@ -475,7 +475,9 @@ function dialogueSystemPrompt(pair: PersonaPair): string {
 
 /**
  * 対談の中身をコードで確かめて整える。
- * 話し手は選ばれた 2 人だけ・1 人 2 回以上・全体 4〜6 行でなければ、使えない答えとして捨てる（画面側は簡易版に戻る）
+ * 話し手は選ばれた 2 人だけ・1 人 2 回以上・全体 4〜8 行でなければ、使えない答えとして捨てる（画面側は簡易版に戻る）。
+ * 話す順番（1 人目から・交互）と、最後の合意が primaryId と同じかは、AI への指示に任せてコードでは確かめない
+ * （略した施設名で呼ぶことがあり、名前の一致で確かめると正しい会話まで捨てるため）
  */
 function sanitizeDialogue(raw: unknown, pair: PersonaPair): DialogueLine[] {
   const items = (raw as Record<string, unknown>).dialogue;
