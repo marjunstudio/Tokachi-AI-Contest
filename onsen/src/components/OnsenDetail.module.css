@@ -32,6 +32,11 @@
   gap: 8px 12px;
 }
 
+:global([data-font="klee-one"]) .name,
+:global([data-font="klee-one"]) .sectionTitle {
+  -webkit-text-stroke-width: 0.55px;
+}
+
 .name {
   margin: 0;
   color: var(--text);
@@ -56,8 +61,24 @@
   padding-inline-start: 9px;
   border-inline-start: 1px solid var(--border-strong);
   color: var(--accent);
-  font-weight: 650;
+  font-weight: 700;
   line-height: 1.15;
+}
+
+.photos {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
 }
 
 .summary {
@@ -82,7 +103,7 @@
   margin: 0 0 3px;
   color: var(--text-muted);
   font-size: 0.78rem;
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .fact dd {
@@ -90,11 +111,12 @@
   color: var(--text);
   font-size: 0.91rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .fact .admission {
+  --admission-weight: 750;
   color: var(--accent);
   font-size: 1.04rem;
   font-weight: 750;
@@ -116,7 +138,7 @@
   margin-top: 3px;
   color: var(--text-muted);
   font-size: 0.78rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .admissionNote,
@@ -178,6 +200,8 @@
 
 .featureCopy {
   font-family: var(--font-gothic);
+  font-weight: 400;
+  -webkit-text-stroke-width: 0;
 }
 
 .recommendation {

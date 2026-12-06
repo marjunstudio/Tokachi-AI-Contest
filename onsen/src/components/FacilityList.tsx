@@ -73,13 +73,15 @@ export function FacilityRows({
               aria-pressed={onsen.id === selectedId}
               onClick={() => onSelectOnsen(onsen.id)}
             >
-              <span className={styles.rowHeading}>
-                <span className={styles.name}><AosagiText>{onsen.name}</AosagiText></span>
-                <span className={styles.price}><AdmissionPrice admission={onsen.admission} /></span>
-              </span>
-              <span className={styles.operatingStatus} data-status={status}>
-                <AosagiText>{statusLabels[status]}</AosagiText>
-                {status === "open" && onsen.access === "宿泊者向け" && <AosagiText>（宿泊者専用）</AosagiText>}
+              <span className={styles.rowIdentity}>
+                <span className={styles.rowHeading}>
+                  <span className={styles.name}><AosagiText>{onsen.name}</AosagiText></span>
+                  <span className={styles.price}><AdmissionPrice admission={onsen.admission} /></span>
+                </span>
+                <span className={styles.operatingStatus} data-status={status}>
+                  <AosagiText>{statusLabels[status]}</AosagiText>
+                  {status === "open" && onsen.access === "宿泊者向け" && <AosagiText>（宿泊者専用）</AosagiText>}
+                </span>
               </span>
               <span className={styles.meta}>
                 <span><AosagiText>{`${onsen.area}・${onsen.subArea}`}</AosagiText></span>

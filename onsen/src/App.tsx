@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type TouchEvent, type WheelEvent } from "react";
-import { AiConsultPanel } from "./components/AiConsultPanel";
+import { PERSONAS, personaImageUrl } from "../server/personaCatalog";
 import { AosagiEnabled, AosagiText } from "./components/AosagiText";
-import { DesktopAiChat } from "./components/DesktopAiChat";
+import { PersonaChat, type ChatParticipants } from "./components/PersonaChat";
 import { FacilityActions } from "./components/FacilityActions";
 import { FacilityList } from "./components/FacilityList";
 import { FONT_CHOICES, Header, type FontChoice } from "./components/Header";
@@ -10,7 +10,7 @@ import { OnsenLoader } from "./components/OnsenLoader";
 import { SearchPanel } from "./components/SearchPanel";
 import { TokachiMap } from "./components/TokachiMap";
 import { fetchOnsenList } from "./lib/onsenRepository";
-import { filterAndSortOnsen, suggestOnsen } from "./lib/suggestOnsen";
+import { filterAndSortOnsen, suggestDialogue, suggestOnsen } from "./lib/suggestOnsen";
 import type {
   AiSuggestionResult,
   Onsen,
@@ -22,6 +22,7 @@ import styles from "./App.module.css";
 const DESKTOP_VIEW = "(min-width: 961px) and (min-height: 520px)";
 const FONT_STORAGE_KEY = "onsen-font";
 const DEFAULT_FONT: FontChoice = "klee-one";
+const MIN_STARTUP_LOADING_MS = 1_500;
 const SHEET_SWIPE_THRESHOLD = 24;
 const SHEET_DRAG_THRESHOLD = 6;
 
@@ -51,7 +52,6 @@ export default function App() {
   const sheetPull = useRef<{ id: number; startX: number; startY: number }>();
   const [filter, setFilter] = useState(INITIAL_FILTER);
 
-  const [aiQuery, setAiQuery] = useState("");
   const [isSuggesting, setIsSuggesting] = useState(false);
   const [aiResult, setAiResult] = useState<AiSuggestionResult | null>(null);
   const [selectedId, setSelectedId] = useState<string>("");
@@ -59,6 +59,7 @@ export default function App() {
   const listPane = useRef<HTMLElement>(null);
   const listScrollTop = useRef(0);
   const detailPane = useRef<HTMLElement>(null);
+  const detailScrollTop = useRef(0);
   const detailCard = useRef<HTMLElement>(null);
   const pendingSuggestion = useRef(false);
 
@@ -84,6 +85,9 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
+    const startedAt = performance.now();
+    let loadingTimer: number | undefined;
+
     fetchOnsenList()
       .then((data) => {
         if (!active) return;
@@ -94,11 +98,18 @@ export default function App() {
         setLoadError(err instanceof Error ? err.message : "データの読み込みに失敗しました");
       })
       .finally(() => {
-        if (active) setIsLoading(false);
+        if (!active) return;
+        const remainingMs = MIN_STARTUP_LOADING_MS - (performance.now() - startedAt);
+        if (remainingMs <= 0) {
+          setIsLoading(false);
+        } else {
+          loadingTimer = window.setTimeout(() => setIsLoading(false), Math.ceil(remainingMs));
+        }
       });
 
     return () => {
       active = false;
+      window.clearTimeout(loadingTimer);
     };
   }, []);
 
@@ -117,11 +128,13 @@ export default function App() {
     [onsenList, selectedId]
   );
   const mobileMap = !isDesktop && !isLoading && !loadError;
-  const showSelectedDetail = Boolean(selectedOnsen);
+  const showMobileChat = mobileMap && isMobileAiOpen;
+  const chatVisible = isDesktop || showMobileChat;
+  const showSelectedDetail = Boolean(selectedOnsen) && !showMobileChat;
   const showCompactDetail = mobileMap && showSelectedDetail && isMobileSheetCompact;
-  const showCompactList = mobileMap && !isMobileSheetExpanded && !showSelectedDetail && isMobileSheetCompact;
+  const showCompactList = mobileMap && !showMobileChat && !isMobileSheetExpanded && !showSelectedDetail && isMobileSheetCompact;
   const showCompactSheet = showCompactList || showCompactDetail;
-  const canCompactSheet = mobileMap && !showCompactSheet && (showSelectedDetail || !isMobileSheetExpanded);
+  const canCompactSheet = mobileMap && !showMobileChat && !showCompactSheet && (showSelectedDetail || !isMobileSheetExpanded);
 
   useLayoutEffect(() => {
     const root = page.current;
@@ -142,17 +155,75 @@ export default function App() {
     };
   }, [showCompactDetail]);
 
-  async function runAiSuggestion(queryText: string, candidates = onsenList): Promise<AiSuggestionResult | null> {
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    const root = page.current;
+    if (!showMobileChat || !viewport || !root) return;
+
+    function resetChatViewport() {
+      root?.removeAttribute("data-chat-keyboard");
+      root?.style.removeProperty("--chat-viewport-height");
+      root?.style.removeProperty("--chat-viewport-top");
+    }
+
+    const updateChatViewport = () => {
+      const layoutHeight = root.clientHeight;
+      const heightLost = layoutHeight - viewport.height;
+      // A zoom gesture can shrink the visual viewport without opening the keyboard.
+      if (heightLost < 80 || Math.abs(viewport.scale - 1) > 0.03) {
+        resetChatViewport();
+        return;
+      }
+
+      // Safari can pan the visual viewport as well as shrinking it on focus.
+      const top = Math.min(heightLost, Math.max(0, viewport.offsetTop));
+      root.style.setProperty("--chat-viewport-top", `${top}px`);
+      root.style.setProperty("--chat-viewport-height", `${viewport.height}px`);
+      root.setAttribute("data-chat-keyboard", "");
+    };
+
+    updateChatViewport();
+    viewport.addEventListener("resize", updateChatViewport);
+    viewport.addEventListener("scroll", updateChatViewport);
+    window.addEventListener("resize", updateChatViewport);
+    return () => {
+      viewport.removeEventListener("resize", updateChatViewport);
+      viewport.removeEventListener("scroll", updateChatViewport);
+      window.removeEventListener("resize", updateChatViewport);
+      resetChatViewport();
+    };
+  }, [showMobileChat]);
+
+  function toggleMobileChat() {
+    if (showMobileChat) {
+      setIsMobileAiOpen(false);
+      if (selectedOnsen) {
+        window.requestAnimationFrame(() => detailPane.current?.scrollTo({ top: detailScrollTop.current }));
+      }
+      return;
+    }
+
+    const currentPane = selectedOnsen ? detailPane.current : listPane.current;
+    if (currentPane) page.current?.style.setProperty("--chat-entry-top", `${currentPane.offsetTop}px`);
+
+    detailScrollTop.current = detailPane.current?.scrollTop ?? 0;
+    if (!selectedOnsen) setIsMobileSheetCompact(false);
+    setIsMobileAiOpen(true);
+  }
+
+  async function runAiSuggestion(
+    queryText: string, candidates = onsenList, participants?: ChatParticipants
+  ) {
     if (pendingSuggestion.current) return null;
     const dayUseCandidates = candidates.filter((onsen) => onsen.access === "日帰り入浴");
     if (dayUseCandidates.length === 0) return null;
     pendingSuggestion.current = true;
     setIsSuggesting(true);
     try {
-      return await suggestOnsen({
-        query: queryText,
-        candidates: dayUseCandidates
-      });
+      const request = { query: queryText, candidates: dayUseCandidates };
+      return await (Array.isArray(participants)
+        ? suggestDialogue({ ...request, personas: participants })
+        : suggestOnsen({ ...request, persona: participants }));
     } finally {
       pendingSuggestion.current = false;
       setIsSuggesting(false);
@@ -164,7 +235,6 @@ export default function App() {
     if (!result) return;
 
     setAiResult(result);
-    setIsMobileAiOpen(false);
     revealOnsen(result.primaryId);
     if (!isDesktop) focusDetail();
   }
@@ -173,12 +243,18 @@ export default function App() {
     if (!highlightedIds.has(result.primaryId)) setFilter(INITIAL_FILTER);
     setAiResult(result);
     revealOnsen(result.primaryId);
+    if (mobileMap) {
+      setIsMobileSheetExpanded(true);
+      focusDetail();
+    }
   }
 
   function handleChangeFilter(next: SearchFilterState) {
     setFilter(next);
-    setIsMobileSheetCompact(false);
-    setSelectedId("");
+    if (!showMobileChat) {
+      setIsMobileSheetCompact(false);
+      setSelectedId("");
+    }
     listScrollTop.current = 0;
     window.requestAnimationFrame(() => listPane.current?.scrollTo({ top: 0 }));
   }
@@ -292,6 +368,7 @@ export default function App() {
   }
 
   function showFacilityList(focusId?: string) {
+    setIsMobileAiOpen(false);
     setSelectedId("");
     setIsMobileSheetCompact(false);
     window.requestAnimationFrame(() => {
@@ -348,6 +425,7 @@ export default function App() {
       data-desktop={isDesktop && !isLoading && !loadError}
       data-mobile-map={mobileMap || undefined}
       data-sheet-expanded={(mobileMap && isMobileSheetExpanded) || undefined}
+      data-mobile-chat={showMobileChat || undefined}
       data-list-compact={showCompactList || undefined}
       data-detail-compact={showCompactDetail || undefined}
       data-detail-open={showSelectedDetail || undefined}
@@ -377,14 +455,32 @@ export default function App() {
               <button
                 type="button"
                 className={styles.mobileAiToggle}
-                aria-expanded={isMobileAiOpen}
-                aria-controls="onsen-mobile-ai"
-                onClick={() => setIsMobileAiOpen((open) => !open)}
+                aria-expanded={showMobileChat}
+                aria-controls="onsen-persona-chat"
+                onClick={toggleMobileChat}
               >
-                <AosagiText>{isMobileAiOpen ? "検索に戻る" : "AIに相談"}</AosagiText>
+                {showMobileChat ? (
+                  <>
+                    <span><AosagiText>{selectedOnsen ? "施設詳細" : "温泉一覧"}</AosagiText></span>
+                    <img
+                      className={styles.mobileAiOnsenMark}
+                      src={`${import.meta.env.BASE_URL}onsen-mark.png`}
+                      alt=""
+                    />
+                  </>
+                ) : (
+                  <>
+                    <span>AI Chat</span>
+                    <span className={styles.mobileAiPortraits} aria-hidden="true">
+                      {PERSONAS.map(({ id }) => (
+                        <img key={id} src={personaImageUrl(id, "smile")} alt="" />
+                      ))}
+                    </span>
+                  </>
+                )}
               </button>
             )}
-            <div className={styles.tabBody} hidden={!isDesktop && isMobileAiOpen}>
+            <div className={styles.tabBody}>
               <SearchPanel
                 compact
                 filter={filter}
@@ -397,16 +493,6 @@ export default function App() {
                 onAskAiFromFiltered={() => showSuggestion("", filteredOnsen)}
               />
             </div>
-            {!isDesktop && (
-              <div className={styles.mobileAiPanel} id="onsen-mobile-ai" hidden={!isMobileAiOpen}>
-                <AiConsultPanel
-                  query={aiQuery}
-                  isSuggesting={isSuggesting}
-                  onChangeQuery={setAiQuery}
-                  onSubmit={showSuggestion}
-                />
-              </div>
-            )}
           </section>
 
           <aside
@@ -414,7 +500,7 @@ export default function App() {
             className={`${styles.facilityPane} ${styles.listPane}`}
             aria-labelledby="onsen-list-heading"
             ref={listPane}
-            hidden={showSelectedDetail}
+            hidden={showSelectedDetail || showMobileChat}
           >
             <FacilityList
               results={filteredOnsen}
@@ -442,7 +528,7 @@ export default function App() {
             />
           </div>
 
-          {selectedOnsen && (
+          {selectedOnsen && showSelectedDetail && (
             <div className={styles.detailToolbar}>
               <button
                 type="button"
@@ -463,6 +549,7 @@ export default function App() {
               className={`${styles.facilityPane} ${styles.detailPane}`}
               aria-label="温泉施設の詳細"
               ref={detailPane}
+              hidden={!showSelectedDetail}
               onKeyDown={(event) => {
                 if (event.key === "Escape" && !event.defaultPrevented) {
                   event.preventDefault();
@@ -484,16 +571,24 @@ export default function App() {
             </aside>
           )}
 
-          {isDesktop && (
-            <div className={styles.chatPane}>
-              <DesktopAiChat
-                onsenList={onsenList}
-                isSuggesting={isSuggesting}
-                onAsk={runAiSuggestion}
-                onShowOnsen={showChatRecommendation}
-              />
-            </div>
-          )}
+          <aside
+            id="onsen-persona-chat"
+            className={isDesktop ? styles.chatPane : `${styles.facilityPane} ${styles.mobileChatPane}`}
+            data-chat-visible={chatVisible || undefined}
+            aria-hidden={!chatVisible || undefined}
+            ref={(pane) => {
+              if (pane) pane.inert = !chatVisible;
+            }}
+          >
+            <PersonaChat
+              onsenList={onsenList}
+              isSuggesting={isSuggesting}
+              onAsk={(query, participants) => runAiSuggestion(query, onsenList, participants)}
+              onShowOnsen={showChatRecommendation}
+              visible={chatVisible}
+              mobile={mobileMap}
+            />
+          </aside>
         </main>
       )}
       </AosagiEnabled.Provider>

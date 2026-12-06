@@ -1,6 +1,8 @@
 .price {
   --price-warning-color: #b42318;
   font-family: var(--font-gothic);
+  font-weight: var(--admission-weight, 400);
+  -webkit-text-stroke-width: 0;
 }
 
 .responsiveRates {

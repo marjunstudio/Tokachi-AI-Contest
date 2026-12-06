@@ -263,6 +263,11 @@
   font-size: 16px;
 }
 
+/* An empty field only has the filter button on mobile. */
+:global([data-mobile-map]) .wrap[data-compact] .searchInput:placeholder-shown {
+  padding-inline-end: 46px;
+}
+
 :global([data-mobile-map]) .shortcut {
   display: none;
 }

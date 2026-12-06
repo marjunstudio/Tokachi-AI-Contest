@@ -42,6 +42,8 @@ npm run dev
 ```
 ターミナルに表示される URL（通常 `http://localhost:5173`）をブラウザで開きます。開発サーバーは `/api/suggest` も同時に起動します。
 
+アプリの起動時は「読み込み中…」を最低1.5秒表示します。
+
 ### 5. 型チェック・本番ビルドの確認
 コミットやプルリクエストの前に、型エラーがないか確認します。
 ```sh
@@ -69,8 +71,9 @@ GitHub リポジトリを Vercel にインポートするだけで、フロン�
 - `onsen/server/suggestHandler.ts` が Anthropic Claude API へ問い合わせ、構造化 JSON でおすすめ 1 湯・次点 2 湯・理由文を返します。
 - ハルシネーションを防ぐため、AI には画面からの自由入力ではなくサーバー側で DB（または静的マスターデータ）から取得した実在施設情報のみを渡します。
 - `ANTHROPIC_API_KEY` はサーバー側の環境変数として扱い、フロントエンドには露出しません。
-- ペルソナ（口調）・キャラの表情（`expression`）・営業時間の考慮に対応しています（詳しくは `onsen/SPEC.md` の 5.2）。
-- ペルソナ 2 人の対談（`suggestDialogue`）: 選んだ 2 人が 2〜3 言ずつ話し合い、最後に 2 人で 1 湯に決めます。会話は `dialogue`（ふつう 4〜6 行・多くて 8 行、1 行ごとに話し手と表情つき）で返ります。
+- Persona Onsen AIでは、5人のペルソナから相談相手を選べます。スマホでは「AI Chat」で一覧や施設詳細から切り替え、PCでは右下から相談できます。PCのチャットは検索欄のすぐ下まで伸びます。
+- 「2人で対談」では、2人のペルソナが順に話し合って一湯を提案します。各発言に話し手と表情を表示し、最後のカードから地図と施設詳細を開けます。
+- AI回答には営業状況と回答に合った表情が反映されます。簡易提案に切り替わったときは、画面にその旨と営業時間の確認案内が表示されます（詳しくは `onsen/SPEC.md` の 5.2）。
 - 現在地（`location`、省略可）を渡すと、近さも考えて選びます。AI には座標ではなく各施設までの距離だけを渡します。
 
 ---
@@ -94,6 +97,14 @@ VITE_GOOGLE_MAPS_MAP_ID=
 
 掲載対象は公開案内で確認できる温泉施設です。温泉を使う足湯や季節限定の浴場も含め、利用区分と施設ごとの出典は詳細画面で確認できます。施設データは `onsen/src/data/onsenData.ts` と `onsen/src/data/onsenDirectory.ts` にあります。
 
+### 施設写真の登録
+
+スマホで施設詳細のポップアップを展開すると、施設名と料金の間に横4:縦3の写真を最大2枚表示します。写真をタップしても拡大しません。
+
+1. 写真ファイルを `onsen/src/assets/` に置きます。
+2. `onsen/src/data/onsenPhotos.ts` に写真ファイルをインポートします。
+3. `ONSEN_PHOTOS` に施設データと同じ `id` をキーとして登録します。例えばアサヒ湯なら `asahiyu` です。写真ごとに `src`（インポートした画像）と `alt`（写真の説明）を指定し、表示順に1枚または2枚を配列に並べます。
+
 ## 3人チーム開発のルール（ブランチ運用・ファイル分担）
 
 ### ブランチ運用
@@ -116,7 +127,7 @@ VITE_GOOGLE_MAPS_MAP_ID=
   - `onsen/supabase/`
 - **B担当（左カラム：検索・AI相談UI）**
   - `onsen/src/components/SearchPanel.tsx` / `SearchPanel.module.css`
-  - `onsen/src/components/AiConsultPanel.tsx` / `AiConsultPanel.module.css`
+  - `onsen/src/components/PersonaChat.tsx` / `PersonaChat.module.css` / `ChatVoiceInput.tsx`
 - **C担当（右カラム：地図・施設詳細UI）**
   - `onsen/src/components/TokachiMap.tsx` / `TokachiMap.module.css`
   - `onsen/src/components/OnsenDetail.tsx` / `OnsenDetail.module.css`
