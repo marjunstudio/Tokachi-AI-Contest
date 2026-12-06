@@ -34,7 +34,11 @@ function suggestApiDevPlugin(env: Record<string, string>): Plugin {
           const mod = (await server.ssrLoadModule("/server/index.ts")) as typeof import("./server/index");
           const response = await mod.createSuggestHandler({
             ANTHROPIC_API_KEY: env.ANTHROPIC_API_KEY,
-            SUGGEST_MODEL: env.SUGGEST_MODEL
+            SUGGEST_MODEL: env.SUGGEST_MODEL,
+            SUPABASE_URL: env.SUPABASE_URL,
+            SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY,
+            VITE_SUPABASE_URL: env.VITE_SUPABASE_URL,
+            VITE_SUPABASE_ANON_KEY: env.VITE_SUPABASE_ANON_KEY
           })(request);
 
           res.statusCode = response.status;
