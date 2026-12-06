@@ -196,7 +196,8 @@ function toCandidateFacts(o: Onsen) {
   const flags = Object.entries(o.flags).filter(([, on]) => on).map(([key]) => key);
   if (flags.length > 0) facts.flags = flags;
   if (o.tags.length > 0) facts.tags = o.tags;
-  const extraKeywords = o.keywords.filter((k) => !o.tags.includes(k));
+  // 検索用のキーワードには古い金額（例: 「500円」）が残っていることがあるので、金額は admission だけから渡す
+  const extraKeywords = o.keywords.filter((k) => !o.tags.includes(k) && !/\d\s*円/.test(k));
   if (extraKeywords.length > 0) facts.keywords = extraKeywords;
   if (o.maniacFact) facts.maniacFact = o.maniacFact;
   if (o.afterCombo) facts.afterCombo = o.afterCombo;
