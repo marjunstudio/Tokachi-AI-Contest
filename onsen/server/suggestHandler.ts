@@ -3,7 +3,13 @@ import type { Onsen } from "../src/types/onsen";
 import type { OnsenSource } from "./onsenSource";
 import { formatAdmission } from "../src/lib/admission.js";
 import { getSpringQuality } from "../src/lib/springQuality.js";
-import { DEFAULT_PERSONA, isPersonaId, type PersonaId } from "./personaCatalog.js";
+import {
+  ANSWER_EXPRESSIONS,
+  DEFAULT_PERSONA,
+  isPersonaId,
+  type PersonaExpression,
+  type PersonaId
+} from "./personaCatalog.js";
 import { PERSONA_PROMPTS } from "./personaPrompts.js";
 import { describeNow, openStatusFor, type OpenStatus } from "./openStatus.js";
 import {
@@ -65,7 +71,15 @@ const BASE_RULES = `以下は、どの役柄でも共通の仕事と決まりで
 - reason: primaryId の施設をすすめる理由。利用者の要望と施設の特徴がどう合うかを、役柄の口調の日本語 2〜3 文（120〜200 字ほど）で書く。
   - 次点や、ほかの施設には触れない（次点は画面に別に表示される）。
   - toromi などの指標は数字や項目名で書かず、「とろみが強い」のように言葉で表す。
-  - 見出し・箇条書き・記号の装飾は使わない。`;
+  - 見出し・箇条書き・記号の装飾は使わない。
+- expression: 理由文を話すときの役柄の表情。次から 1 つ選ぶ。
+  - smile: ふつうにおすすめするとき（迷ったらこれ）
+  - confident: 要望にぴったり合う湯を、自信をもってすすめるとき（matchScore が高いとき）
+  - caring: 疲れ・痛み・冷えなど、体や気持ちを気づかう本音のとき
+  - surprised: 意外な要望・珍しい要望のとき
+  - troubled: 温泉と関係ない質問や、要望に合う湯が見つからないとき
+  - sorry: 今は営業時間外で、すぐには入れない湯をすすめるとき
+  - normal: 上のどれにも当てはまらないとき`;
 
 export async function handleSuggestRequest(
   request: Request,
@@ -306,9 +320,10 @@ async function askClaude(
           additionalProperties: false
         }
       },
-      reason: { type: "string" }
+      reason: { type: "string" },
+      expression: { type: "string", enum: [...ANSWER_EXPRESSIONS] }
     },
-    required: ["primaryId", "matchScore", "runnerUps", "reason"],
+    required: ["primaryId", "matchScore", "runnerUps", "reason", "expression"],
     additionalProperties: false
   };
 
@@ -390,7 +405,11 @@ function sanitizeModelOutput(raw: unknown, allowedIds: Set<string>): SuggestApiR
     primaryId,
     matchScore: clampScore(out.matchScore),
     runnerUps,
-    reason: truncateAtSentence(reason, SUGGEST_LIMITS.maxReasonChars)
+    reason: truncateAtSentence(reason, SUGGEST_LIMITS.maxReasonChars),
+    // 構造化出力で決まった表情しか来ないはずだが、念のため確かめる（外れたら「にっこり」）
+    expression: (ANSWER_EXPRESSIONS as readonly string[]).includes(String(out.expression))
+      ? (out.expression as PersonaExpression)
+      : "smile"
   };
 }
 

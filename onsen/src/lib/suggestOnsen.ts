@@ -10,7 +10,7 @@ import {
   type SuggestApiRequest,
   type SuggestApiResponse
 } from "../../server/suggestApiTypes";
-import type { PersonaId } from "../../server/personaCatalog";
+import { isPersonaExpression, type PersonaId } from "../../server/personaCatalog";
 
 // Aさん担当: 検索フィルター＆並び替えロジック
 export function filterAndSortOnsen(
@@ -152,7 +152,9 @@ async function requestAiSuggestion(
     reason: data.reason,
     routine: primary.routine,
     afterCombo: primary.afterCombo,
-    queryUsed: text || `絞り込み候補（${candidates.length}件）から自動選定`
+    queryUsed: text || `絞り込み候補（${candidates.length}件）から自動選定`,
+    expression: isPersonaExpression(data.expression) ? data.expression : "smile",
+    source: "ai"
   };
 }
 
@@ -201,6 +203,9 @@ async function suggestOnsenLocally(params: {
     reason,
     routine: primary.onsen.routine,
     afterCombo: primary.onsen.afterCombo,
-    queryUsed: text || `絞り込み候補（${candidates.length}件）から自動選定`
+    queryUsed: text || `絞り込み候補（${candidates.length}件）から自動選定`,
+    // AI が使えず簡易版に戻ったことが分かるように、申し訳なさそうな顔にする
+    expression: "sorry",
+    source: "local"
   };
 }

@@ -34,6 +34,15 @@ export const PERSONA_EXPRESSIONS = [
 ] as const;
 export type PersonaExpression = (typeof PERSONA_EXPRESSIONS)[number];
 
+/** AI が答えのときに選べる表情（"thinking" は考えている間に画面側で出すので、答えでは選ばない） */
+export const ANSWER_EXPRESSIONS = [
+  "smile", "confident", "caring", "troubled", "surprised", "sorry", "normal"
+] as const satisfies readonly PersonaExpression[];
+
+export function isPersonaExpression(value: unknown): value is PersonaExpression {
+  return typeof value === "string" && (PERSONA_EXPRESSIONS as readonly string[]).includes(value);
+}
+
 /**
  * キャラ絵の場所（onsen/public/personas/ に置いてある）。
  * size: "face" は顔まわり 256×256（丸いアイコン向き）、"full" は全体 512×512。背景は生成り色。
