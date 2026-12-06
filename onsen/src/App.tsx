@@ -20,15 +20,16 @@ import styles from "./App.module.css";
 // Keep this viewport query aligned with the desktop styles in the CSS modules.
 const DESKTOP_VIEW = "(min-width: 961px) and (min-height: 520px)";
 const FONT_STORAGE_KEY = "onsen-font";
+const DEFAULT_FONT: FontChoice = "klee-one";
 const SHEET_SWIPE_THRESHOLD = 24;
 const SHEET_DRAG_THRESHOLD = 6;
 
 function readFont(): FontChoice {
   try {
     const saved = localStorage.getItem(FONT_STORAGE_KEY);
-    return FONT_CHOICES.find(({ id }) => id === saved)?.id ?? "aosagi";
+    return FONT_CHOICES.find(({ id }) => id === saved)?.id ?? DEFAULT_FONT;
   } catch {
-    return "aosagi";
+    return DEFAULT_FONT;
   }
 }
 

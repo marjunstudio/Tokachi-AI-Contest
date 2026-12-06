@@ -5,6 +5,7 @@ import { AosagiText } from "./AosagiText";
 import styles from "./Header.module.css";
 
 export const FONT_CHOICES = [
+  { id: "klee-one", label: "Klee One" },
   { id: "default", label: "標準" },
   { id: "gothic", label: "ゴシック体" },
   { id: "mincho", label: "明朝体" },

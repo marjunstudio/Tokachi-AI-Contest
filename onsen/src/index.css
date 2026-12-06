@@ -42,6 +42,11 @@
   --font-heading: var(--font-mincho);
 }
 
+[data-font="klee-one"] {
+  --font-body: "Klee One", var(--font-mincho);
+  --font-heading: var(--font-body);
+}
+
 [data-font="ryokan"] {
   --font-body: "Klee", "YuKyokasho", "YuKyokasho Yoko", var(--font-mincho);
   --font-heading: var(--font-body);
