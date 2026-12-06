@@ -1,8 +1,8 @@
 import {
   createSupabaseOnsenSource,
   staticOnsenSource
-} from "./onsenSource";
-import { handleSuggestRequest } from "./suggestHandler";
+} from "./onsenSource.js";
+import { handleSuggestRequest } from "./suggestHandler.js";
 
 // 公開先ごとの入口から呼ぶ共通の組み立て。
 // 例（Vercel / Netlify / Cloudflare など、Web 標準の Request を受けるもの）:

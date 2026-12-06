@@ -1,4 +1,4 @@
-import { getOnsenOperatingStatus, getOperatingClock } from "../src/lib/onsenOperatingStatus";
+import { getOnsenOperatingStatus, getOperatingClock } from "../src/lib/onsenOperatingStatus.js";
 import type { Onsen } from "../src/types/onsen";
 
 // AI 提案で使う営業状況。営業しているかどうかの判定は、画面の一覧と同じ getOnsenOperatingStatus

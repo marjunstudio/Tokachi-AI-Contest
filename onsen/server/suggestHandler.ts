@@ -1,16 +1,16 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Onsen } from "../src/types/onsen";
 import type { OnsenSource } from "./onsenSource";
-import { formatAdmission } from "../src/lib/admission";
-import { getSpringQuality } from "../src/lib/springQuality";
-import { DEFAULT_PERSONA, isPersonaId, type PersonaId } from "./personaCatalog";
-import { PERSONA_PROMPTS } from "./personaPrompts";
-import { describeNow, openStatusFor, type OpenStatus } from "./openStatus";
+import { formatAdmission } from "../src/lib/admission.js";
+import { getSpringQuality } from "../src/lib/springQuality.js";
+import { DEFAULT_PERSONA, isPersonaId, type PersonaId } from "./personaCatalog.js";
+import { PERSONA_PROMPTS } from "./personaPrompts.js";
+import { describeNow, openStatusFor, type OpenStatus } from "./openStatus.js";
 import {
   SUGGEST_LIMITS,
   type SuggestApiRequest,
   type SuggestApiResponse
-} from "./suggestApiTypes";
+} from "./suggestApiTypes.js";
 
 // AI提案 API の本体。公開先（Vercel / Cloudflare / Netlify など）に依存しないよう、
 // Web 標準の Request を受けて Response を返す形だけで書く。
