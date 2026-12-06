@@ -5,6 +5,11 @@ import type {
   Onsen,
   SearchFilterState
 } from "../types/onsen";
+import {
+  SUGGEST_LIMITS,
+  type SuggestApiRequest,
+  type SuggestApiResponse
+} from "../../server/suggestApiTypes";
 
 // Aさん担当: 検索フィルター＆並び替えロジック
 export function filterAndSortOnsen(
@@ -71,9 +76,83 @@ const REASON_HIGHLIGHTS: Record<string, string> = {
   hananoyu: "十勝平野を見渡す露天と低温オンドルを備え、時間を気にせずのんびり過ごせます。"
 };
 
-// Aさん担当: AI提案インターフェース
-// 本番ではこの関数の中身を Gemini API 等への fetch に差し替えるだけで移行できる
+// AI提案インターフェース（画面から呼ぶのはこの関数だけ）
+// サーバーの /api/suggest に「本音」と「候補の ID」だけを送り、Claude に選んでもらう。
+// API キーはサーバー側にだけ置く。通信の失敗・時間切れ・不正な答えのときは、
+// 下の簡易版（キーワードで点数をつける方法）に戻すので、画面は止まらない。
+// 別のドメインの API を指すと、ブラウザの CORS で止まる（API 側は同じ場所から呼ばれる前提で作っている）
+const SUGGEST_API_URL: string =
+  (import.meta.env.VITE_SUGGEST_API_URL as string | undefined) || "/api/suggest";
+const SUGGEST_TIMEOUT_MS = 25_000;
+
 export async function suggestOnsen(params: {
+  query: string;
+  candidates: Onsen[];
+}): Promise<AiSuggestionResult> {
+  try {
+    return await requestAiSuggestion(params.query, params.candidates);
+  } catch (error) {
+    console.warn("[suggestOnsen] AI提案に失敗したため、簡易版で選びます", error);
+    return suggestOnsenLocally(params);
+  }
+}
+
+async function requestAiSuggestion(
+  query: string,
+  candidates: Onsen[]
+): Promise<AiSuggestionResult> {
+  const text = query.trim();
+  const byId = new Map(candidates.map((o) => [o.id, o]));
+  if (byId.size > SUGGEST_LIMITS.maxCandidates) {
+    console.warn(`[suggestOnsen] 候補が ${byId.size} 件あり、先頭の ${SUGGEST_LIMITS.maxCandidates} 件だけを AI に渡します`);
+  }
+  const body: SuggestApiRequest = {
+    query: text.slice(0, SUGGEST_LIMITS.maxQueryChars),
+    candidateIds: [...byId.keys()].slice(0, SUGGEST_LIMITS.maxCandidates)
+  };
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), SUGGEST_TIMEOUT_MS);
+  let data: Partial<SuggestApiResponse>;
+  try {
+    // 返事の本文を読み終えるまでを待ち時間に含める
+    const res = await fetch(SUGGEST_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: controller.signal
+    });
+    if (!res.ok) throw new Error(`suggest API status ${res.status}`);
+    data = (await res.json()) as Partial<SuggestApiResponse>;
+  } finally {
+    clearTimeout(timer);
+  }
+  const primary = typeof data.primaryId === "string" ? byId.get(data.primaryId) : undefined;
+  if (!primary || typeof data.reason !== "string" || !data.reason) {
+    throw new Error("suggest API returned an invalid result");
+  }
+  const runnerUps = (Array.isArray(data.runnerUps) ? data.runnerUps : [])
+    .filter(
+      (r): r is { id: string; score: number } =>
+        typeof r === "object" && r !== null && typeof r.id === "string" &&
+        byId.has(r.id) && r.id !== primary.id
+    )
+    .slice(0, SUGGEST_LIMITS.maxRunnerUps)
+    .map((r) => ({ id: r.id, score: Number(r.score) || 0 }));
+
+  return {
+    primaryId: primary.id,
+    matchScore: Number(data.matchScore) || 0,
+    runnerUps,
+    reason: data.reason,
+    routine: primary.routine,
+    afterCombo: primary.afterCombo,
+    queryUsed: text || `絞り込み候補（${candidates.length}件）から自動選定`
+  };
+}
+
+// 簡易版（AI が使えないときの代わり）。キーワードの一致で点数をつける
+async function suggestOnsenLocally(params: {
   query: string;
   candidates: Onsen[];
 }): Promise<AiSuggestionResult> {
