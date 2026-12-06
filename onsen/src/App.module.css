@@ -5,6 +5,12 @@
   --motion-out: cubic-bezier(0.22, 1, 0.36, 1);
   min-height: 100vh;
   font-family: var(--font-body);
+  font-weight: 700;
+}
+
+.page[data-font="klee-one"] {
+  /* Klee One ends at 600, so heavier CSS weights alone render the same face. */
+  -webkit-text-stroke: 0.32px currentColor;
 }
 
 .visuallyHidden {
@@ -52,6 +58,17 @@
   text-align: center;
 }
 
+:global(html):has(.page[data-mobile-map]),
+:global(body):has(.page[data-mobile-map]) {
+  overflow: hidden;
+  overscroll-behavior-y: none;
+}
+
+:global(body):has(.page[data-mobile-map]) {
+  position: fixed;
+  inset: 0;
+}
+
 .page[data-mobile-map] {
   --mobile-sheet-collapsed: 40%;
   --mobile-sheet: var(--mobile-sheet-collapsed);
@@ -64,7 +81,9 @@
   --mobile-search-top: calc(var(--mobile-top) + 50px);
   --mobile-search-height: 46px;
   --list-top-trim: 16px;
-  --mobile-sheet-expanded-top: calc(var(--mobile-search-top) + var(--mobile-search-height) + 8px + var(--list-top-trim));
+  --mobile-sheet-expanded-top: calc(
+    var(--mobile-search-top) + var(--mobile-search-height) + 8px + var(--list-top-trim) + var(--mobile-sheet-expanded-offset, 0px)
+  );
   --mobile-left: max(10px, env(safe-area-inset-left));
   --mobile-right: max(10px, env(safe-area-inset-right));
   --mobile-bottom: calc(env(safe-area-inset-bottom) + 24px);
@@ -81,7 +100,16 @@
   overflow: clip;
 }
 
+.page[data-mobile-map][data-chat-keyboard] {
+  --mobile-top: max(8px, calc(env(safe-area-inset-top) - var(--chat-viewport-top)));
+}
+
+.page[data-chat-keyboard] :is(.appHeader, .searchPane, .mapPane, .mobileChatPane) {
+  transform: translateY(var(--chat-viewport-top));
+}
+
 .page[data-mobile-map][data-detail-open] {
+  --mobile-sheet-expanded-offset: 120px;
   --mobile-detail-toolbar-space: calc(var(--detail-back-size) + var(--mobile-detail-toolbar-gap));
 }
 
@@ -165,8 +193,13 @@
 
 .mobileAiToggle {
   grid-area: 1 / 2;
-  min-height: var(--mobile-search-height);
-  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  inline-size: 122px;
+  block-size: var(--mobile-search-height);
+  padding: 0 6px 0 10px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -177,21 +210,40 @@
   box-shadow: 0 2px 9px rgb(36 31 25 / 12%);
 }
 
+.mobileAiOnsenMark {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-inline-end: 2px;
+  opacity: 0.72;
+}
+
+.mobileAiPortraits {
+  display: flex;
+  flex: none;
+  align-items: center;
+  opacity: 0.55;
+  filter: saturate(0.8);
+}
+
+.mobileAiPortraits > img {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  transform: translateY(-4px);
+}
+
+.mobileAiPortraits > img + img {
+  margin-inline-start: -10px;
+}
+
+.mobileAiPortraits > img:nth-child(even) {
+  transform: translateY(4px);
+}
+
 .mobileAiToggle[aria-expanded="true"] {
   border-color: var(--accent-border);
   background: var(--accent-bg);
-}
-
-.mobileAiPanel {
-  grid-column: 1 / -1;
-  max-height: calc(60vh - 78px);
-  max-height: calc(60dvh - 78px);
-  padding: 12px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface);
 }
 
 .page[data-mobile-map] .facilityPane {
@@ -206,6 +258,35 @@
   border-radius: 18px;
   background: var(--surface);
   box-shadow: 0 4px 18px rgb(36 31 25 / 18%);
+}
+
+.page[data-mobile-map][data-mobile-chat] {
+  --mobile-sheet: var(--mobile-sheet-expanded-height);
+}
+
+.page[data-mobile-map] .mobileChatPane {
+  --chat-top: calc(var(--mobile-search-top) + var(--mobile-search-height) + 8px);
+  --chat-bottom: var(--mobile-bottom);
+  --chat-max-height: none;
+  --chat-enter-duration: 100ms;
+  --chat-exit-duration: 180ms;
+  z-index: 4;
+  top: var(--chat-top);
+  bottom: auto;
+  height: max(0px, calc(100% - var(--chat-top) - var(--chat-bottom)));
+  overflow: hidden;
+}
+
+.page[data-chat-keyboard] .mobileChatPane {
+  --chat-bottom: 8px;
+  height: max(0px, calc(var(--chat-viewport-height) - var(--chat-top) - var(--chat-bottom)));
+}
+
+.page[data-mobile-map] .mobileChatPane:not([data-chat-visible]) {
+  top: max(var(--chat-top), calc(100% - var(--mobile-bottom) - var(--mobile-sheet-visible-height)));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .page[data-mobile-map] .listPane {
@@ -229,7 +310,25 @@
     }
   }
 
-  .facilityPane:not([hidden]),
+  @keyframes enterChatSheet {
+    from {
+      top: var(--chat-entry-top, var(--chat-top));
+      opacity: 0;
+    }
+  }
+
+  .page[data-mobile-map] .mobileChatPane[data-chat-visible] {
+    animation: enterChatSheet var(--chat-enter-duration) ease-in-out;
+  }
+
+  .page[data-mobile-map] .mobileChatPane:not([data-chat-visible]) {
+    transition:
+      top var(--chat-exit-duration) ease-in-out,
+      opacity var(--chat-exit-duration) ease-in,
+      visibility var(--chat-exit-duration) step-end;
+  }
+
+  .facilityPane:not([hidden], .mobileChatPane),
   .detailToolbar,
   .searchPane {
     animation: paneIn var(--motion-standard) var(--motion-out);
@@ -244,7 +343,7 @@
     --pane-enter-y: 0px;
   }
 
-  .page[data-mobile-map] .facilityPane {
+  .page[data-mobile-map] .facilityPane:not(.mobileChatPane) {
     transition: height var(--motion-standard) var(--motion-out);
   }
 
@@ -378,11 +477,14 @@
   }
 
   .main {
-    display: block;
+    display: grid;
     position: relative;
     width: 100%;
     height: 100%;
-    padding: 0;
+    grid-template-columns: minmax(0, 1fr) var(--tools-width);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px 0;
+    padding: var(--viewport-inset) var(--viewport-inset) var(--viewport-bottom);
   }
 
   .mapPane {
@@ -430,14 +532,13 @@
 
   .searchPane,
   .chatPane {
-    position: absolute;
-    right: var(--viewport-inset);
-    width: var(--tools-width);
+    grid-column: 2;
+    min-width: 0;
   }
 
   .searchPane {
+    grid-row: 1;
     z-index: 5;
-    top: var(--viewport-inset);
     background: transparent;
     border: 0;
   }
@@ -447,18 +548,18 @@
   }
 
   .chatPane {
-    --chat-max-height: min(calc(100vh - 145px), 490px);
-    --chat-max-height: min(calc(100dvh - 145px), 490px);
+    --chat-max-height: 100%;
+    grid-row: 2;
     z-index: 4;
-    bottom: var(--viewport-bottom);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-self: stretch;
+    min-height: 0;
     pointer-events: none;
   }
 
   .chatPane :is(button, section) {
     pointer-events: auto;
-  }
-
-  .main:has(.searchPane button[aria-expanded="true"]) .chatPane {
-    --chat-max-height: min(calc(50dvh - 105px), 490px);
   }
 }

@@ -1,6 +1,7 @@
 import { useRef, type ReactNode, type Ref } from "react";
 import { getOnsenContact } from "../data/onsenContacts";
 import { ONSEN_DESCRIPTIONS } from "../data/onsenDescriptions";
+import { ONSEN_PHOTOS } from "../data/onsenPhotos";
 import { getAdmissionConfirmation } from "../lib/admission";
 import { getSpringQuality } from "../lib/springQuality";
 import type { AiSuggestionResult, Onsen } from "../types/onsen";
@@ -37,6 +38,7 @@ export function OnsenDetail({
   const contact = getOnsenContact(onsen.id);
   const spring = getSpringQuality(onsen.id);
   const description = ONSEN_DESCRIPTIONS[onsen.id];
+  const photos = ONSEN_PHOTOS[onsen.id];
   const sources = new Map<string, string[]>();
   const factsSources = [
     ["施設情報", onsen.sourceUrl],
@@ -88,6 +90,14 @@ export function OnsenDetail({
           <span className={styles.access}><AosagiText>{onsen.access}</AosagiText></span>
         </p>
       </div>
+
+      {mobile && sheetExpanded && !resizeHandle && photos && (
+        <div className={styles.photos} role="group" aria-label="施設の写真">
+          {photos.map(({ src, alt }) => (
+            <img key={src} src={src} alt={alt} loading="lazy" decoding="async" />
+          ))}
+        </div>
+      )}
 
       <div className={styles.summary}>
         <dl className={styles.facts}>
