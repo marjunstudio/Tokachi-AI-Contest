@@ -15,6 +15,7 @@ import type {
 import { TOKACHI_AREAS } from "../types/onsen";
 import { FacilityRows } from "./FacilityList";
 import { AosagiText } from "./AosagiText";
+import { OnsenLoader } from "./OnsenLoader";
 import styles from "./SearchPanel.module.css";
 
 // Bさん担当: 通常検索・フィルター・施設一覧パネル
@@ -285,6 +286,7 @@ export function SearchPanel({
                 aria-label={isSuggesting ? undefined : `日帰り入浴 ${dayUseCount}件からAIで選ぶ`}
                 onClick={onAskAiFromFiltered}
               >
+                {isSuggesting && <OnsenLoader size="sm" />}
                 <AosagiText>{isSuggesting ? "選定中…" : "AIで選ぶ"}</AosagiText>
               </button>
             )}

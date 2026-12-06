@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AosagiText } from "./AosagiText";
+import { OnsenLoader } from "./OnsenLoader";
 import styles from "./AiConsultPanel.module.css";
 
 // Bさん担当: AI相談（本音入力・音声入力・例文チップ）パネル
@@ -104,6 +105,7 @@ export function AiConsultPanel({
           aria-busy={isSuggesting || undefined}
           onClick={() => onSubmit(query)}
         >
+          {isSuggesting && <OnsenLoader size="sm" />}
           <AosagiText>{isSuggesting ? "提案を作成中…" : "おすすめを表示"}</AosagiText>
         </button>
       </div>

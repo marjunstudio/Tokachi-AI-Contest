@@ -6,6 +6,7 @@ import { FacilityActions } from "./components/FacilityActions";
 import { FacilityList } from "./components/FacilityList";
 import { FONT_CHOICES, Header, type FontChoice } from "./components/Header";
 import { OnsenDetail } from "./components/OnsenDetail";
+import { OnsenLoader } from "./components/OnsenLoader";
 import { SearchPanel } from "./components/SearchPanel";
 import { TokachiMap } from "./components/TokachiMap";
 import { fetchOnsenList } from "./lib/onsenRepository";
@@ -362,7 +363,9 @@ export default function App() {
       </div>
 
       {isLoading ? (
-        <main className={styles.statusBox}>読み込み中…</main>
+        <main className={styles.statusBox}>
+          <OnsenLoader size="lg" label="読み込み中…" />
+        </main>
       ) : loadError ? (
         <main className={styles.statusBox}>{loadError}</main>
       ) : (
