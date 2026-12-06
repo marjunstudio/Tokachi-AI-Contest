@@ -37,8 +37,19 @@ export interface SuggestHandlerDeps {
 const DEFAULT_MODEL = "claude-haiku-5-5";
 /** AI の返事を待つ上限。画面側の待ち時間（25 秒）より短くする */
 const UPSTREAM_TIMEOUT_MS = 15_000;
-/** 対談は書く量が多いので長めに待つ。画面側の対談の待ち時間（40 秒）より短くする */
+/** 対談は書く量が多いので長めに待つ（1 回あたり） */
 const DIALOGUE_UPSTREAM_TIMEOUT_MS = 30_000;
+/** 対談で、やり直しも含めて AI を待つ合計の上限。画面側の対談の待ち時間（40 秒）より短くする */
+const DIALOGUE_TOTAL_BUDGET_MS = 34_000;
+/** 残りがこれより短ければ、やり直さない（ふつうの対談は 5〜16 秒かかる） */
+const DIALOGUE_MIN_RETRY_MS = 15_000;
+/**
+ * 書ける量の上限。AI は答えの前に考える（thinking）ことがあり、その分も上限に数えられる。
+ * 対談は会話とまとめだけで 600〜900 トークンほどだが、考える分を足すと 2,000〜4,000 を超えて打ち切られることがあったので、多めにする。
+ * （考える部分を止めると速くなるが、泊まりの相談で日帰りの湯を選ぶなど、話の筋が崩れたので止めない）
+ */
+const MAX_TOKENS = 4096;
+const DIALOGUE_MAX_TOKENS = 8192;
 const ID_PATTERN = /^[a-z0-9_-]{1,64}$/;
 /** 理由文として短すぎる答えは捨てる（指示は 120〜200 字） */
 const MIN_REASON_CHARS = 20;
@@ -153,6 +164,7 @@ export async function handleSuggestRequest(
   const statuses = new Map(candidates.map((o) => [o.id, openStatusFor(o, now)]));
   const timed = pickCandidatesForTiming(parsed.value.query, candidates, statuses);
 
+  const startedAt = Date.now();
   try {
     const result = await askClaude(
       parsed.value.query,
@@ -164,9 +176,11 @@ export async function handleSuggestRequest(
     );
     return jsonResponse(result, 200);
   } catch (error) {
+    const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
     if (error instanceof Error && error.message.startsWith("model_output_")) {
-      console.error(`[suggest] AI の答えが使えない形だった: ${error.message}`);
+      console.error(`[suggest] AI の答えが使えない形だった（${seconds} 秒）: ${error.message}`);
     } else {
+      console.error(`[suggest] AI 提案に失敗（${seconds} 秒）`);
       logUpstreamError(error);
     }
     return jsonResponse({ error: "upstream_failed" }, 502);
@@ -358,8 +372,9 @@ async function askClaude(
   const pair = Array.isArray(speakers) ? speakers : null;
   const client = new Anthropic({
     apiKey: deps.apiKey,
-    timeout: pair ? DIALOGUE_UPSTREAM_TIMEOUT_MS : UPSTREAM_TIMEOUT_MS,
-    maxRetries: 0 // やり直しはしない（画面側が簡易版に戻る。使いすぎ・待たせすぎを防ぐ）
+    timeout: UPSTREAM_TIMEOUT_MS,
+    // SDK の自動のやり直しは使わない（使いすぎ・待たせすぎを防ぐ）。対談だけ、下で条件付きで 1 回やり直す
+    maxRetries: 0
   });
   const ids = candidates.map((c) => c.id);
 
@@ -435,29 +450,77 @@ async function askClaude(
     ...(pair ? ["", `<dialogue_order>${pair[0]} から話し始め、${pair[1]} と交互に話す</dialogue_order>`] : [])
   ].join("\n");
 
-  const response = await client.messages.create({
+  const params = {
     model: deps.model || DEFAULT_MODEL,
-    max_tokens: 4096,
+    max_tokens: pair ? DIALOGUE_MAX_TOKENS : MAX_TOKENS,
     system: pair ? dialogueSystemPrompt(pair) : `${PERSONA_PROMPTS[speakers as PersonaId]}\n\n${COMMON_RULES}\n\n${SINGLE_OUTPUT}`,
     output_config: {
-      effort: "low",
-      format: { type: "json_schema", schema }
+      effort: "low" as const,
+      format: { type: "json_schema" as const, schema }
     },
-    messages: [{ role: "user", content: userContent }]
-  });
+    messages: [{ role: "user" as const, content: userContent }]
+  };
 
-  if (response.stop_reason !== "end_turn") {
-    throw new Error(`unexpected_stop_reason:${response.stop_reason}`);
+  const askOnce = async (timeout: number): Promise<SuggestApiResponse> => {
+    const response = await client.messages.create(params, { timeout });
+    if (response.stop_reason !== "end_turn") {
+      // 何トークン書いて止まったかを残す（中身は利用者の文章を含みうるので残さない）
+      throw new Error(
+        `model_output_stopped:${response.stop_reason} output_tokens=${response.usage.output_tokens}`
+      );
+    }
+    const text = response.content
+      .map((block) => (block.type === "text" ? block.text : ""))
+      .join("");
+    let parsedOutput: unknown;
+    try {
+      parsedOutput = JSON.parse(text);
+    } catch {
+      throw new Error(`model_output_invalid_json length=${text.length}`);
+    }
+    const result = sanitizeModelOutput(parsedOutput, new Set(ids));
+    if (pair) result.dialogue = sanitizeDialogue(parsedOutput, pair);
+    if (pair) {
+      console.info(
+        `[suggest] 対談 output_tokens=${response.usage.output_tokens} 行数=${result.dialogue?.length} 文字数=${text.length} blocks=${response.content.map((c) => c.type).join(",")}`
+      );
+    }
+    return result;
+  };
+
+  if (!pair) return askOnce(UPSTREAM_TIMEOUT_MS);
+
+  // 対談は、たまに AI が書きすぎて止まる・形が崩れることがある（やり直すとたいてい通る）。
+  // 合計の待ち時間に余裕があるときだけ、1 回だけやり直す（費用はその回だけ倍近くになる）
+  const startedAt = Date.now();
+  try {
+    return await askOnce(DIALOGUE_UPSTREAM_TIMEOUT_MS);
+  } catch (error) {
+    const elapsed = Date.now() - startedAt;
+    const remaining = DIALOGUE_TOTAL_BUDGET_MS - elapsed;
+    if (!isRetryable(error) || remaining < DIALOGUE_MIN_RETRY_MS) throw error;
+    console.warn(
+      `[suggest] 対談の 1 回目が失敗（${describeError(error)}、${(elapsed / 1000).toFixed(1)} 秒）。もう 1 回だけ試します`
+    );
+    return askOnce(Math.min(DIALOGUE_UPSTREAM_TIMEOUT_MS, remaining));
   }
+}
 
-  const text = response.content
-    .map((block) => (block.type === "text" ? block.text : ""))
-    .join("");
+/** やり直して通る見込みのある失敗か。キーの間違いや使いすぎ（4xx）は、やり直しても同じなのでやり直さない */
+function isRetryable(error: unknown): boolean {
+  if (error instanceof Anthropic.APIError && typeof error.status === "number") {
+    return error.status >= 500;
+  }
+  return true; // 時間切れ・通信の失敗・AI の答えの形の崩れ
+}
 
-  const parsedOutput: unknown = JSON.parse(text);
-  const result = sanitizeModelOutput(parsedOutput, new Set(ids));
-  if (pair) result.dialogue = sanitizeDialogue(parsedOutput, pair);
-  return result;
+/** ログ用の短い説明（キーや利用者の文章を含めない） */
+function describeError(error: unknown): string {
+  if (error instanceof Anthropic.APIError) {
+    return `${error.constructor.name} status=${error.status}`;
+  }
+  if (error instanceof Error) return `${error.name}: ${error.message.slice(0, 120)}`;
+  return "原因不明";
 }
 
 /** 対談の指示。2 人の役柄を id 付きで並べ、そのあとに共通の決まりと対談の決まりを付ける */
