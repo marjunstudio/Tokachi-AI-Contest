@@ -1,3 +1,5 @@
+import type { PersonaId } from "./personaCatalog";
+
 // AI提案 API（POST /api/suggest）の入出力の形。
 // 画面側（src/lib/suggestOnsen.ts）とサーバー側の両方がこの形を使う。
 
@@ -5,6 +7,8 @@
 export interface SuggestApiRequest {
   query: string;
   candidateIds: string[];
+  /** 省略時は標準の「温泉ソムリエ」 */
+  persona?: PersonaId;
 }
 
 /** サーバー → 画面。入浴ルーティン・湯上がりコンボは施設データにあるので、画面側で補う */
