@@ -1,7 +1,7 @@
 import { TOKACHI_ONSEN_DATA } from "../data/onsenData";
 import type { Onsen } from "../types/onsen";
 
-// Aさん担当: 温泉データ取得・更新の Repository 層
+// Aさん担当: 温泉データ取得の Repository 層
 // 今は静的JSON（onsenData.ts）を返している。
 // あとから DB / API（Supabase, Firebase, 自前API 等）に切り替える際は、
 // このファイルの中身だけを差し替えれば UI 側の変更は不要。

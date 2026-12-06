@@ -1,0 +1,250 @@
+.directory {
+  min-width: 0;
+}
+
+.directory[data-compact] {
+  height: 100%;
+}
+
+.directory[data-compact] .header {
+  height: 100%;
+  padding-bottom: 0;
+  border: 0;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.header[data-resizable] {
+  --sheet-heading-top: calc(30px - var(--list-top-trim, 0px));
+  padding-top: var(--sheet-heading-top);
+}
+
+.header h2 {
+  margin: 0;
+  border-radius: 2px;
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.count {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  min-width: 0;
+  border-top: 1px solid var(--border);
+}
+
+.directory .list > li:first-child {
+  border-top: 0;
+}
+
+.empty {
+  margin: 0;
+  padding: 15px;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-sub);
+  font-size: 13px;
+}
+
+.directory .empty {
+  margin: 12px 14px;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 100%;
+  padding: 10px 23px 10px 9px;
+  color: var(--text);
+  border: 0;
+  background-color: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.directory .row {
+  padding-inline: 15px 28px;
+}
+
+.row::after {
+  position: absolute;
+  top: 16px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  color: var(--text-muted);
+  content: "";
+  transform: rotate(45deg);
+}
+
+.directory .row::after {
+  right: 14px;
+}
+
+.row:is(:hover, :focus-visible) {
+  background-color: var(--surface-sub);
+}
+
+.row:active {
+  background-color: var(--accent-bg);
+}
+
+.row[aria-pressed="true"] {
+  background-color: var(--accent-bg);
+}
+
+.row[aria-pressed="true"]::before {
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 1px;
+  width: 2px;
+  border-radius: 1px;
+  background-color: var(--accent);
+  content: "";
+}
+
+.row[aria-pressed="true"]::after {
+  color: var(--accent);
+}
+
+.list .row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.rowHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1px 10px;
+  width: 100%;
+}
+
+.name {
+  flex: 1 1 8.5em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.45;
+}
+
+.price {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.operatingStatus {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.operatingStatus[data-status="open"] {
+  color: #256044;
+}
+
+.operatingStatus:is([data-status="closed"], [data-status="temporary"]) {
+  color: #a02a23;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.tag {
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--text-muted);
+  background-color: var(--surface-sub);
+  font-size: 11px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .directory .list > li:nth-child(-n + 5):not(:focus-within) {
+    animation: row-appear var(--motion-standard, 220ms) var(--motion-out, ease-out) var(--row-delay, 0ms) backwards;
+  }
+
+  .directory .list > li:nth-child(2) { --row-delay: 18ms; }
+  .directory .list > li:nth-child(3) { --row-delay: 36ms; }
+  .directory .list > li:nth-child(4) { --row-delay: 54ms; }
+  .directory .list > li:nth-child(5) { --row-delay: 72ms; }
+
+  .row {
+    transition: background-color var(--motion-quick, 130ms) ease-out;
+  }
+
+  .row::after {
+    transition:
+      color var(--motion-quick, 130ms) ease-out,
+      transform var(--motion-standard, 220ms) var(--motion-out, ease-out);
+  }
+
+  .row:is(:hover, :focus-visible)::after {
+    transform: translateX(2px) rotate(45deg);
+  }
+
+  .row:active::after {
+    transform: translateX(3px) rotate(45deg) scale(0.85);
+  }
+
+  @keyframes row-appear {
+    from {
+      opacity: 0.5;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

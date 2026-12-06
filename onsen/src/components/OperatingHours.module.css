@@ -1,0 +1,20 @@
+.hours {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.part {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

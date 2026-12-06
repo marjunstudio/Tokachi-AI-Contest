@@ -1,4 +1,31 @@
-export type AreaName = "帯広" | "音更" | "幕別";
+export const TOKACHI_AREAS = [
+  "帯広", "音更", "士幌", "上士幌", "鹿追", "新得", "清水", "芽室",
+  "中札内", "更別", "大樹", "広尾", "幕別", "池田", "豊頃", "本別",
+  "足寄", "陸別", "浦幌"
+] as const;
+
+export type AreaName = (typeof TOKACHI_AREAS)[number];
+
+export interface LatLng {
+  lat: number;
+  lng: number;
+}
+
+export type BathAccess = "日帰り入浴" | "宿泊者向け" | "季節営業" | "足湯" | "利用条件は要確認";
+
+interface AdmissionRate {
+  yen: number;
+  condition?: string;
+}
+
+type AdmissionTerms =
+  | ({ kind: "fee"; alternatives?: AdmissionRate[]; label?: "入場シーズンパス"; needsConfirmation?: boolean } & AdmissionRate)
+  | { kind: "free" | "stay" | "unknown" };
+
+export type Admission = AdmissionTerms & {
+  sourceUrl: string;
+  note?: string;
+};
 
 export type SortKey = "default" | "toromi" | "sauna" | "mania";
 
@@ -18,7 +45,6 @@ export interface OnsenMeters {
 }
 
 export interface OnsenFlags {
-  budget500: boolean;
   morning: boolean;
   lateNight: boolean;
   familyBath: boolean;
@@ -30,13 +56,14 @@ export interface Onsen {
   shortName: string;
   area: AreaName;
   subArea: string;
-  price: string;
-  priceValue: number;
+  admission: Admission;
   hours: string;
-  spring: string;
-  coords: { x: number; y: number };
+  hoursSourceUrl?: string;
+  coords: LatLng;
+  access: BathAccess;
+  sourceUrl: string;
   mapQuery: string;
-  meters: OnsenMeters;
+  meters?: OnsenMeters;
   flags: OnsenFlags;
   tags: string[];
   keywords: string[];
