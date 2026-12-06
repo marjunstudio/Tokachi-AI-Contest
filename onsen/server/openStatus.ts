@@ -3,10 +3,10 @@ import type { Onsen } from "../src/types/onsen";
 
 // AI 提案で使う営業状況。営業しているかどうかの判定は、画面の一覧と同じ getOnsenOperatingStatus
 // （曜日別・季節別・祝日・休館日・最終受付を考える）に任せ、ここでは AI に渡すための
-// 「まもなく閉店」と「次に開く時刻」だけを足す。判定の決まりを 2 か所に持たないため、自前で営業時間は読まない。
+// 「まもなく受付終了」と「次に開く時刻」だけを足す。判定の決まりを 2 か所に持たないため、自前で営業時間は読まない。
 
 const STEP_MINUTES = 15;
-/** 閉店まで何分以内なら「まもなく閉店」とするか（移動と入浴の時間が足りない） */
+/** 受付の終わりまで何分以内なら「まもなく受付終了」とするか（移動と入浴の時間が足りない） */
 const CLOSING_SOON_MINUTES = 30;
 /** 次に開く時刻を探す範囲 */
 const LOOKAHEAD_HOURS = 48;
@@ -56,10 +56,10 @@ export function openStatusFor(onsen: Onsen, now: Date): OpenStatus {
   if (current === "temporary") return { state: "temporary", label: "休業中" };
 
   if (current === "open") {
-    // 30 分以内に閉まるなら「まもなく閉店」
+    // 30 分以内に入れなくなるなら「まもなく受付終了」（画面の判定は最終受付で閉まる扱い）
     for (let m = STEP_MINUTES; m <= CLOSING_SOON_MINUTES; m += STEP_MINUTES) {
       if (statusAt(onsen, addMinutes(now, m)) !== "open") {
-        return { state: "closing_soon", label: "まもなく閉店（30分以内）" };
+        return { state: "closing_soon", label: "まもなく受付終了（30分以内）" };
       }
     }
     return { state: "open", label: "営業中" };

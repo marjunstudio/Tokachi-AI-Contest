@@ -10,6 +10,9 @@ import { handleSuggestRequest } from "./suggestHandler";
 //   export default { fetch: handle };  // 書き方は公開先の形式に合わせる
 // 手元の開発サーバーでは vite.config.ts から呼んでいる。
 
+// Node の型（@types/node）を足さずに、使う形だけを書いておく（Node 以外の環境では process が無いこともある）
+declare const process: { env?: Record<string, string | undefined> } | undefined;
+
 export interface SuggestEnv {
   ANTHROPIC_API_KEY?: string;
   /** モデルを替えたいときだけ設定する（例: claude-sonnet-5-5） */
@@ -26,7 +29,12 @@ export interface SuggestEnv {
 }
 
 export function createSuggestHandler(env: SuggestEnv) {
-  let fixedNow: Date | null = env.SUGGEST_NOW ? new Date(env.SUGGEST_NOW) : null;
+  // 本番（NODE_ENV=production）では、消し忘れても「今」を固定しない
+  const isProduction = typeof process !== "undefined" && process.env?.NODE_ENV === "production";
+  if (isProduction && env.SUGGEST_NOW) {
+    console.warn("[suggest] 本番では SUGGEST_NOW を無視します（試験用の設定が残っています）");
+  }
+  let fixedNow: Date | null = env.SUGGEST_NOW && !isProduction ? new Date(env.SUGGEST_NOW) : null;
   if (fixedNow && Number.isNaN(fixedNow.getTime())) {
     console.warn("[suggest] SUGGEST_NOW の日時が読めないので無視します（例: 2026-12-05T23:30:00+09:00）");
     fixedNow = null;
